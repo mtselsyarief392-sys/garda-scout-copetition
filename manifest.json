@@ -1,0 +1,25 @@
+{
+  "name": "Garda Scout Competition 2026 - YPI EL-Syarief",
+  "short_name": "Garda Scout 2026",
+  "description": "Live Scoreboard & Rekapitulasi Nilai Resmi Garda Scout Competition 2026 - YPI EL-Syarief",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#160c05",
+  "theme_color": "#241409",
+  "icons": [
+    {
+      "src": "./logo2.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo1.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
