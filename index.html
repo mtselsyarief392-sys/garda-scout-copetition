@@ -11,7 +11,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
@@ -513,9 +512,6 @@
   </div>
 </div>
 
-<!-- KANVAS TERSEMBUNYI UNTUK RENDER POSTER HD PRESISI -->
-<div id="offscreenPosterStage" style="position:fixed; left:-9999px; top:0; width:760px; z-index:-1;"></div>
-
 <script>
   // URL WEB APP 2-SHEET AKTIF
   const API_URL = "https://script.google.com/macros/s/AKfycbzTfDyIfx0Vr2l3koBuGklYO-MueaNa9ejRJ2AxXv40OPkKl5UnNfEyrTdjuDLZcy_e/exec";
@@ -558,6 +554,7 @@
   let isJudgeEditUnlocked = false;
   let pendingSavePayload = null;
   let currentPosterBlob = null;
+  let currentPosterDataUrl = "";
   let currentPosterFilename = "Rekap_Garda_Scout.png";
 
   window.addEventListener("DOMContentLoaded", () => {
@@ -1583,17 +1580,171 @@
   }
 
   // =========================================================================
-  // 5. GENERATOR POSTER / FLAYER FOTO HD PRESISI (TEKS & PIL CENTER)
+  // 5. GENERATOR POSTER / FLAYER HD VIA HTML5 CANVAS MURNI (100% CENTER)
   // =========================================================================
 
-  // Helper Pil / Badge Tanpa inline-flex agar tidak pernah turun di html2canvas
-  function makePosterPill(text, bg, color, border = "none", size = 12, minW = 26) {
-    return `<span style="display:inline-block; min-width:${minW}px; padding:3px 9px 6px 9px; border-radius:999px; background:${bg}; color:${color}; border:${border}; font-weight:800; font-size:${size}px; line-height:1; text-align:center;">${text}</span>`;
+  function loadCanvasLogo(src) {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = "anonymous";
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
   }
 
-  // A. POSTER KLASEMEN UTAMA
+  function canvasRoundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function canvasText(ctx, text, x, y, opts = {}) {
+    const {
+      font = "600 13px 'Plus Jakarta Sans', sans-serif",
+      color = "#241409",
+      align = "left",
+      baseline = "middle",
+      maxWidth = null
+    } = opts;
+    ctx.font = font;
+    ctx.fillStyle = color;
+    ctx.textAlign = align;
+    ctx.textBaseline = baseline;
+    const str = String(text ?? "");
+    if (maxWidth) {
+      ctx.fillText(str, x, y, maxWidth);
+    } else {
+      ctx.fillText(str, x, y);
+    }
+  }
+
+  function canvasCell(ctx, x, y, w, h, text, opts = {}) {
+    const {
+      bg = null,
+      border = "#E7DEC8",
+      font = "700 13px 'Plus Jakarta Sans', sans-serif",
+      color = "#241409",
+      align = "center",
+      padX = 12
+    } = opts;
+
+    if (bg) {
+      ctx.fillStyle = bg;
+      ctx.fillRect(x, y, w, h);
+    }
+    if (border) {
+      ctx.strokeStyle = border;
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    }
+    if (text !== null && text !== undefined && text !== "") {
+      const tx = align === "center" ? x + w / 2 : (align === "right" ? x + w - padX : x + padX);
+      const ty = y + h / 2;
+      canvasText(ctx, text, tx, ty, {
+        font,
+        color,
+        align,
+        baseline: "middle",
+        maxWidth: w - padX * 2
+      });
+    }
+  }
+
+  function drawPosterHeader(ctx, W, title, subtitle, logo1, logo2) {
+    const H = 104;
+    const grad = ctx.createLinearGradient(0, 0, W, H);
+    grad.addColorStop(0, "#1C0F07");
+    grad.addColorStop(1, "#3D2314");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.fillStyle = "#F59E0B";
+    ctx.fillRect(0, H - 4, W, 4);
+
+    // Logo kiri bulat putih (logo2.png)
+    const lx = 26, ly = 20, lSize = 60;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(lx + lSize / 2, ly + lSize / 2, lSize / 2, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.lineWidth = 2.5;
+    ctx.strokeStyle = "#FBBF24";
+    ctx.stroke();
+    ctx.clip();
+    if (logo2) {
+      ctx.drawImage(logo2, lx + 5, ly + 5, lSize - 10, lSize - 10);
+    }
+    ctx.restore();
+
+    // Teks Judul & Subjudul di tengah vertikal header
+    canvasText(ctx, title, 102, 39, {
+      font: "800 19px 'Plus Jakarta Sans', sans-serif",
+      color: "#FBBF24",
+      align: "left",
+      baseline: "middle",
+      maxWidth: W - 205
+    });
+    canvasText(ctx, subtitle, 102, 65, {
+      font: "600 13px 'Plus Jakarta Sans', sans-serif",
+      color: "#FEF3C7",
+      align: "left",
+      baseline: "middle",
+      maxWidth: W - 205
+    });
+
+    // Logo kanan (logo1.png)
+    if (logo1) {
+      ctx.drawImage(logo1, W - 88, 19, 62, 62);
+    }
+
+    return H;
+  }
+
+  function drawPosterFooter(ctx, W, y, leftText, rightText) {
+    const H = 44;
+    ctx.fillStyle = "#FAF6F0";
+    ctx.fillRect(0, y, W, H);
+    ctx.fillStyle = "#E7DEC8";
+    ctx.fillRect(0, y, W, 2);
+
+    const midY = y + H / 2 + 1;
+    canvasText(ctx, leftText, 26, midY, {
+      font: "700 11.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#5C4636",
+      align: "left",
+      baseline: "middle"
+    });
+    canvasText(ctx, rightText, W - 26, midY, {
+      font: "700 11.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#5C4636",
+      align: "right",
+      baseline: "middle"
+    });
+    return y + H;
+  }
+
+  async function finalizeCanvasToPreview(canvas, filename) {
+    currentPosterFilename = filename;
+    currentPosterDataUrl = canvas.toDataURL("image/png");
+    document.getElementById("posterPreviewImg").src = currentPosterDataUrl;
+    canvas.toBlob((blob) => {
+      currentPosterBlob = blob;
+    }, "image/png");
+    document.getElementById("posterPreviewModal").classList.remove("hidden");
+  }
+
+  // A. POSTER KLASEMEN UTAMA (TABEL BERSIH TANPA PODIUM ATAS & TANPA BULATAN POIN)
   async function generateKlasemenPoster() {
     if (!appData) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasLogo("logo1.png"), loadCanvasLogo("logo2.png")]);
+
     const lvlData = appData[currentLevel];
     const list = lvlData.juaraUmum;
     const { isFinal } = getKlasemenProgressInfo(currentLevel);
@@ -1602,406 +1753,639 @@
     const now = new Date();
     const waktuCetak = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
 
-    const top1 = list[0] || { nama: "-", totalPoin: 0 };
-    const top2 = list[1] || { nama: "-", totalPoin: 0 };
-    const top3 = list[2] || { nama: "-", totalPoin: 0 };
+    const W = 760;
+    const padX = 26;
+    const headerH = 104;
+    const tableTopPad = 20;
+    const tHeadH = 38;
+    const rowH = 36;
+    const tableBotPad = 20;
+    const footerH = 44;
+    const H = headerH + tableTopPad + tHeadH + (list.length * rowH) + tableBotPad + footerH;
 
-    const ptPill = (val) => {
-      if (val === 6) return makePosterPill("6", "#FBBF24", "#241409", "none", 12, 26);
-      if (val === 3) return makePosterPill("3", "#D1D5DB", "#111827", "none", 12, 26);
-      if (val === 2) return makePosterPill("2", "#FDE68A", "#78350F", "none", 12, 26);
-      return `<span style="display:inline-block; color:#9CA3AF; font-weight:700;">0</span>`;
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    let y = drawPosterHeader(
+      ctx,
+      W,
+      `${titleStatus} — GARDA SCOUT 2026`,
+      `${lvlLabel} • YPI EL-Syarief, 12 Desember 2026`,
+      logo1,
+      logo2
+    );
+
+    y += tableTopPad;
+
+    // Lebar kolom total = 708px (760 - 52)
+    const cols = [
+      { label: "#", w: 48, align: "center" },
+      { label: "NAMA PANGKALAN", w: 294, align: "left" },
+      { label: "LKBB", w: 58, align: "center" },
+      { label: "PIO", w: 58, align: "center" },
+      { label: "TARI", w: 58, align: "center" },
+      { label: "HK", w: 58, align: "center" },
+      { label: "CCM", w: 58, align: "center" },
+      { label: "POIN", w: 76, align: "center" }
+    ];
+
+    let cx = padX;
+    cols.forEach(c => {
+      canvasCell(ctx, cx, y, c.w, tHeadH, c.label, {
+        bg: "#241409",
+        border: "#3D2314",
+        font: "800 11.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#FBBF24",
+        align: c.align
+      });
+      cx += c.w;
+    });
+    y += tHeadH;
+
+    const ptStyle = (val) => {
+      if (val > 0) return { font: "800 13px 'Plus Jakarta Sans', sans-serif", color: "#241409" };
+      return { font: "600 12.5px 'Plus Jakarta Sans', sans-serif", color: "#9CA3AF" };
     };
 
-    const stage = document.getElementById("offscreenPosterStage");
-    stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
-        <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:22px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
-          <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:62px; height:62px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
-              <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-            <div>
-              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px;">${titleStatus} — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
-            </div>
-          </div>
-          <div style="width:62px; height:62px; display:flex; align-items:center; justify-content:center;">
-            <img src="logo1.png" style="width:100%; height:100%; object-fit:contain;" />
-          </div>
-        </div>
+    list.forEach((row, idx) => {
+      const origIdx = lvlData.CCM.findIndex(c => c[1] === row.nama);
+      const absent = origIdx >= 0 && isSchoolAbsent(currentLevel, origIdx);
+      const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
+      const schoolLabel = absent ? `${row.nama} (Tidak Hadir)` : row.nama;
 
-        <!-- PODIUM TOP 3 -->
-        <div style="background:#FAF6F0; padding:18px 26px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:14px; align-items:end;">
-          <div style="background:#F3F4F6; border:2px solid #D1D5DB; border-radius:14px; padding:12px; text-align:center;">
-            <div style="font-size:18px;">🥈</div>
-            <div style="font-size:11px; font-weight:800; color:#4B5563; margin-top:4px;">JUARA 2</div>
-            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px;">${top2.totalPoin > 0 ? top2.nama : "-"}</div>
-            <div style="margin-top:6px;">${makePosterPill(`${top2.totalPoin} Poin`, "#374151", "#FFFFFF", "none", 11, 64)}</div>
-          </div>
+      cx = padX;
+      // #
+      canvasCell(ctx, cx, y, cols[0].w, rowH, row.peringkat, {
+        bg: rowBg,
+        font: "800 13px 'Plus Jakarta Sans', sans-serif",
+        color: "#241409",
+        align: "center"
+      });
+      cx += cols[0].w;
 
-          <div style="background:linear-gradient(180deg, #241409 0%, #3D2314 100%); border:2.5px solid #FBBF24; border-radius:16px; padding:14px; text-align:center;">
-            <div style="font-size:22px;">🥇</div>
-            <div style="font-size:12px; font-weight:800; color:#FBBF24; margin-top:4px;">JUARA UMUM</div>
-            <div style="font-size:15px; font-weight:800; color:#FFFFFF; margin-top:4px;">${top1.totalPoin > 0 ? top1.nama : "-"}</div>
-            <div style="margin-top:6px;">${makePosterPill(`${top1.totalPoin} Poin`, "#FBBF24", "#241409", "none", 12, 72)}</div>
-          </div>
+      // Nama Pangkalan
+      canvasCell(ctx, cx, y, cols[1].w, rowH, schoolLabel, {
+        bg: rowBg,
+        font: "800 13px 'Plus Jakarta Sans', sans-serif",
+        color: absent ? "#6B7280" : "#241409",
+        align: "left"
+      });
+      cx += cols[1].w;
 
-          <div style="background:#FFFBEB; border:2px solid #FCD34D; border-radius:14px; padding:12px; text-align:center;">
-            <div style="font-size:18px;">🥉</div>
-            <div style="font-size:11px; font-weight:800; color:#92400E; margin-top:4px;">JUARA 3</div>
-            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px;">${top3.totalPoin > 0 ? top3.nama : "-"}</div>
-            <div style="margin-top:6px;">${makePosterPill(`${top3.totalPoin} Poin`, "#92400E", "#FFFFFF", "none", 11, 64)}</div>
-          </div>
-        </div>
+      // LKBB, PIO, TARI, HK, CCM (angka polos tepat di tengah kolom)
+      const branchVals = [row.lkbb, row.pionering, row.tari, row.hastakarya, row.ccm];
+      branchVals.forEach((v, bi) => {
+        const st = ptStyle(v);
+        canvasCell(ctx, cx, y, cols[2 + bi].w, rowH, v, {
+          bg: rowBg,
+          font: st.font,
+          color: st.color,
+          align: "center"
+        });
+        cx += cols[2 + bi].w;
+      });
 
-        <!-- TABEL KLASEMEN LENGKAP -->
-        <div style="padding:18px 26px;">
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
-            <thead>
-              <tr style="background:#241409; color:#FBBF24; font-weight:800; text-transform:uppercase; font-size:11px;">
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:46px; border:1px solid #3D2314;">#</th>
-                <th style="padding:9px 10px 12px 10px; text-align:left; border:1px solid #3D2314;">Nama Pangkalan</th>
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">LKBB</th>
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">PIO</th>
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">TARI</th>
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">HK</th>
-                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">CCM</th>
-                <th style="padding:9px 8px 12px 8px; text-align:center; width:74px; border:1px solid #3D2314;">POIN</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${list.map((row, idx) => {
-                const origIdx = lvlData.CCM.findIndex(c => c[1] === row.nama);
-                const absent = origIdx >= 0 && isSchoolAbsent(currentLevel, origIdx);
-                const bg = idx % 2 === 0 ? '#FFFFFF' : '#FAF6F0';
-                return `
-                  <tr style="background:${bg};">
-                    <td style="padding:8px 6px 11px 6px; text-align:center; font-weight:800; border:1px solid #E7DEC8;">${row.peringkat}</td>
-                    <td style="padding:8px 10px 11px 10px; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
-                      ${row.nama} ${absent ? makePosterPill("Tidak Hadir", "#E5E7EB", "#4B5563", "none", 10, 60) : ''}
-                    </td>
-                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.lkbb)}</td>
-                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.pionering)}</td>
-                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.tari)}</td>
-                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.hastakarya)}</td>
-                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.ccm)}</td>
-                    <td style="padding:8px 8px 11px 8px; text-align:center; font-weight:800; font-size:14px; color:#B45309; border:1px solid #E7DEC8;">${row.totalPoin}</td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
+      // POIN TOTAL
+      canvasCell(ctx, cx, y, cols[7].w, rowH, row.totalPoin, {
+        bg: rowBg,
+        font: "800 14.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#B45309",
+        align: "center"
+      });
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 26px 14px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
-          <span>Keterangan Poin Cabang: Juara 1 = 6 pt • Juara 2 = 3 pt • Juara 3 = 2 pt</span>
-          <span>Dicetak: 12 Desember 2026 • ${waktuCetak}</span>
-        </div>
-      </div>
-    `;
+      y += rowH;
+    });
 
-    currentPosterFilename = `Klasemen_${currentLevel}_GardaScout2026.png`;
-    await renderStageToPreview();
+    y += tableBotPad;
+    drawPosterFooter(
+      ctx,
+      W,
+      y,
+      "Keterangan Poin Cabang: Juara 1 = 6 pt • Juara 2 = 3 pt • Juara 3 = 2 pt",
+      `Dicetak: 12 Desember 2026 • ${waktuCetak}`
+    );
+
+    ctx.strokeStyle = "#241409";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    await finalizeCanvasToPreview(canvas, `Klasemen_${currentLevel}_GardaScout2026.png`);
   }
 
-  // B. FLAYER PENGUMUMAN PEMENANG RESMI (JUARA UMUM, JUARA 2, JUARA 3 TANPA POIN)
+  // B. FLAYER PENGUMUMAN PEMENANG RESMI (JUARA UMUM, JUARA 2, JUARA 3)
   async function generateChampionFlyer() {
     if (!appData) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasLogo("logo1.png"), loadCanvasLogo("logo2.png")]);
+
     const list = appData[currentLevel].juaraUmum;
     const lvlLabel = currentLevel === "SD" ? "Tingkat SD/MI" : "Tingkat SMP/MTs";
-
     const top1 = list[0] ? list[0].nama : "-";
     const top2 = list[1] ? list[1].nama : "-";
     const top3 = list[2] ? list[2].nama : "-";
 
-    const stage = document.getElementById("offscreenPosterStage");
-    stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:linear-gradient(160deg, #160B05 0%, #2D180C 48%, #1C0F07 100%); font-family:'Plus Jakarta Sans', sans-serif; color:#FFFFFF; padding:26px; box-sizing:border-box;">
-        <div style="border:3px solid #FBBF24; border-radius:26px; padding:34px 32px; position:relative; background:radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.14) 0%, rgba(28, 15, 7, 0) 68%);">
-          
-          <div style="display:flex; align-items:center; justify-content:space-between;">
-            <div style="width:82px; height:82px; border-radius:50%; background:#FFFFFF; padding:7px; border:3px solid #FBBF24; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
-              <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-            <div style="text-align:center; flex:1; padding:0 16px;">
-              <div>${makePosterPill("★ PENGUMUMAN PEMENANG ★", "rgba(251,191,36,0.18)", "#FBBF24", "1px solid #FBBF24", 12, 220)}</div>
-              <div style="font-size:26px; font-weight:800; color:#FFFFFF; letter-spacing:0.6px; margin-top:10px; line-height:1.15;">
-                GARDA SCOUT COMPETITION
-              </div>
-              <div style="font-size:15px; font-weight:700; color:#FDE68A; margin-top:6px;">
-                ${lvlLabel} • 12 Desember 2026
-              </div>
-            </div>
-            <div style="width:88px; height:88px; display:flex; align-items:center; justify-content:center;">
-              <img src="logo1.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-          </div>
+    const W = 760;
+    const H = 620;
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
 
-          <div style="height:2px; background:linear-gradient(90deg, transparent, #FBBF24, transparent); margin:24px 0 20px 0;"></div>
+    // Background gelap elegan
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    bgGrad.addColorStop(0, "#160B05");
+    bgGrad.addColorStop(0.5, "#2D180C");
+    bgGrad.addColorStop(1, "#1C0F07");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
 
-          <div style="text-align:center; font-size:14px; font-weight:700; color:#FEF3C7; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:22px;">
-            Selamat & Sukses Kepada Para Juara
-          </div>
+    // Frame emas luar
+    canvasRoundRect(ctx, 24, 24, W - 48, H - 48, 24);
+    ctx.strokeStyle = "#FBBF24";
+    ctx.lineWidth = 3;
+    ctx.stroke();
 
-          <!-- KOTAK UTAMA: JUARA UMUM -->
-          <div style="background:linear-gradient(135deg, #FBBF24 0%, #D97706 100%); border-radius:22px; padding:24px 24px 28px 24px; text-align:center; color:#241409; box-shadow:0 12px 32px rgba(245, 158, 11, 0.32); border:2px solid #FEF3C7; margin-bottom:20px;">
-            <div style="font-size:38px; line-height:1;">🥇</div>
-            <div style="font-size:16px; font-weight:800; letter-spacing:2px; margin-top:8px; color:#241409;">
-              JUARA UMUM
-            </div>
-            <div style="font-size:28px; font-weight:800; color:#1C0F07; margin-top:8px; letter-spacing:0.4px;">
-              ${top1}
-            </div>
-          </div>
+    // Logo kiri bulat
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(92, 92, 40, 0, Math.PI * 2);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#FBBF24";
+    ctx.stroke();
+    ctx.clip();
+    if (logo2) ctx.drawImage(logo2, 58, 58, 68, 68);
+    ctx.restore();
 
-          <!-- DUA KOTAK SEJAJAR: JUARA 2 & JUARA 3 -->
-          <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px;">
-            <div style="background:rgba(255,255,255,0.08); border:2px solid #D1D5DB; border-radius:20px; padding:20px 16px 24px 16px; text-align:center;">
-              <div style="font-size:32px; line-height:1;">🥈</div>
-              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#E5E7EB; margin-top:8px;">
-                JUARA 2
-              </div>
-              <div style="font-size:19px; font-weight:800; color:#FFFFFF; margin-top:8px; line-height:1.25;">
-                ${top2}
-              </div>
-            </div>
+    // Logo kanan
+    if (logo1) ctx.drawImage(logo1, W - 136, 48, 86, 86);
 
-            <div style="background:rgba(255,255,255,0.08); border:2px solid #F59E0B; border-radius:20px; padding:20px 16px 24px 16px; text-align:center;">
-              <div style="font-size:32px; line-height:1;">🥉</div>
-              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FCD34D; margin-top:8px;">
-                JUARA 3
-              </div>
-              <div style="font-size:19px; font-weight:800; color:#FFFFFF; margin-top:8px; line-height:1.25;">
-                ${top3}
-              </div>
-            </div>
-          </div>
+    // Header tengah
+    canvasRoundRect(ctx, W / 2 - 125, 50, 250, 28, 14);
+    ctx.fillStyle = "rgba(251, 191, 36, 0.18)";
+    ctx.fill();
+    ctx.strokeStyle = "#FBBF24";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+    canvasText(ctx, "★ PENGUMUMAN PEMENANG ★", W / 2, 64, {
+      font: "800 12px 'Plus Jakarta Sans', sans-serif",
+      color: "#FBBF24",
+      align: "center",
+      baseline: "middle"
+    });
 
-          <!-- FOOTER PENGESAHAN -->
-          <div style="border-top:1px solid rgba(251,191,36,0.35); padding-top:16px; text-align:center;">
-            <div style="font-size:13px; font-weight:800; color:#FBBF24;">
-              YPI EL-SYARIEF • 12 DESEMBER 2026
-            </div>
-            <div style="font-size:11px; font-weight:600; color:#FDE68A; opacity:0.85; margin-top:4px;">
-              Panitia Pelaksana Garda Scout Competition 2026
-            </div>
-          </div>
-        </div>
-      </div>
-    `;
+    canvasText(ctx, "GARDA SCOUT COMPETITION", W / 2, 102, {
+      font: "800 25px 'Plus Jakarta Sans', sans-serif",
+      color: "#FFFFFF",
+      align: "center",
+      baseline: "middle"
+    });
+    canvasText(ctx, `${lvlLabel} • 12 Desember 2026`, W / 2, 130, {
+      font: "700 14.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#FDE68A",
+      align: "center",
+      baseline: "middle"
+    });
 
-    currentPosterFilename = `Flayer_Juara_Umum_${currentLevel}_GardaScout2026.png`;
-    await renderStageToPreview();
+    // Garis pemisah emas
+    ctx.fillStyle = "rgba(251, 191, 36, 0.45)";
+    ctx.fillRect(60, 158, W - 120, 1.5);
+
+    canvasText(ctx, "SELAMAT & SUKSES KEPADA PARA JUARA", W / 2, 184, {
+      font: "700 13.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#FEF3C7",
+      align: "center",
+      baseline: "middle"
+    });
+
+    // Kotak Utama: JUARA UMUM
+    const j1Grad = ctx.createLinearGradient(56, 210, W - 56, 345);
+    j1Grad.addColorStop(0, "#FBBF24");
+    j1Grad.addColorStop(1, "#D97706");
+    canvasRoundRect(ctx, 56, 210, W - 112, 135, 20);
+    ctx.fillStyle = j1Grad;
+    ctx.fill();
+    ctx.strokeStyle = "#FEF3C7";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    canvasText(ctx, "🥇", W / 2, 240, { font: "34px sans-serif", align: "center", baseline: "middle" });
+    canvasText(ctx, "JUARA UMUM", W / 2, 276, {
+      font: "800 15px 'Plus Jakarta Sans', sans-serif",
+      color: "#241409",
+      align: "center",
+      baseline: "middle"
+    });
+    canvasText(ctx, top1, W / 2, 314, {
+      font: "800 26px 'Plus Jakarta Sans', sans-serif",
+      color: "#1C0F07",
+      align: "center",
+      baseline: "middle",
+      maxWidth: W - 150
+    });
+
+    // Kotak Juara 2 & Juara 3
+    const boxW = (W - 112 - 18) / 2;
+    // Juara 2
+    canvasRoundRect(ctx, 56, 365, boxW, 130, 18);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = "#D1D5DB";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    canvasText(ctx, "🥈", 56 + boxW / 2, 394, { font: "28px sans-serif", align: "center", baseline: "middle" });
+    canvasText(ctx, "JUARA 2", 56 + boxW / 2, 426, {
+      font: "800 13.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#E5E7EB",
+      align: "center",
+      baseline: "middle"
+    });
+    canvasText(ctx, top2, 56 + boxW / 2, 462, {
+      font: "800 18px 'Plus Jakarta Sans', sans-serif",
+      color: "#FFFFFF",
+      align: "center",
+      baseline: "middle",
+      maxWidth: boxW - 28
+    });
+
+    // Juara 3
+    const j3X = 56 + boxW + 18;
+    canvasRoundRect(ctx, j3X, 365, boxW, 130, 18);
+    ctx.fillStyle = "rgba(255,255,255,0.08)";
+    ctx.fill();
+    ctx.strokeStyle = "#F59E0B";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    canvasText(ctx, "🥉", j3X + boxW / 2, 394, { font: "28px sans-serif", align: "center", baseline: "middle" });
+    canvasText(ctx, "JUARA 3", j3X + boxW / 2, 426, {
+      font: "800 13.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#FCD34D",
+      align: "center",
+      baseline: "middle"
+    });
+    canvasText(ctx, top3, j3X + boxW / 2, 462, {
+      font: "800 18px 'Plus Jakarta Sans', sans-serif",
+      color: "#FFFFFF",
+      align: "center",
+      baseline: "middle",
+      maxWidth: boxW - 28
+    });
+
+    // Footer Flayer
+    ctx.fillStyle = "rgba(251, 191, 36, 0.35)";
+    ctx.fillRect(60, 518, W - 120, 1);
+    canvasText(ctx, "YPI EL-SYARIEF • 12 DESEMBER 2026", W / 2, 544, {
+      font: "800 13px 'Plus Jakarta Sans', sans-serif",
+      color: "#FBBF24",
+      align: "center",
+      baseline: "middle"
+    });
+    canvasText(ctx, "Panitia Pelaksana Garda Scout Competition 2026", W / 2, 566, {
+      font: "600 11.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#FDE68A",
+      align: "center",
+      baseline: "middle"
+    });
+
+    await finalizeCanvasToPreview(canvas, `Flayer_Juara_Umum_${currentLevel}_GardaScout2026.png`);
   }
 
   // C. POSTER KLASEMEN CABANG LOMBA
   async function generateBranchPoster() {
     if (!appData) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasLogo("logo1.png"), loadCanvasLogo("logo2.png")]);
+
     const sorted = getBranchSortedData(currentLevel, currentBranch);
     const branchLabel = currentBranch.replace('_', ' ');
     const lvlLabel = currentLevel === "SD" ? "Tingkat SD/MI" : "Tingkat SMP/MTs";
     const now = new Date();
     const waktuCetak = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
-
     const fmtNum = (n) => n === null ? "Belum" : (Number.isInteger(n) ? n.toLocaleString('id-ID') : Number(n.toFixed(2)).toLocaleString('id-ID'));
 
-    const stage = document.getElementById("offscreenPosterStage");
-    stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
-        <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:22px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
-          <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:62px; height:62px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
-              <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-            <div>
-              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px;">REKAPITULASI NILAI ${branchLabel} — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
-            </div>
-          </div>
-          <div style="width:62px; height:62px; display:flex; align-items:center; justify-content:center;">
-            <img src="logo1.png" style="width:100%; height:100%; object-fit:contain;" />
-          </div>
-        </div>
+    const W = 760;
+    const padX = 26;
+    const headerH = 104;
+    const tHeadH = 38;
+    const rowH = 36;
+    const footerH = 44;
+    const H = headerH + 20 + tHeadH + (sorted.length * rowH) + 20 + footerH;
 
-        <div style="padding:20px 26px;">
-          <table style="width:100%; border-collapse:collapse; font-size:13px;">
-            <thead>
-              <tr style="background:#241409; color:#FBBF24; font-weight:800; text-transform:uppercase; font-size:11px;">
-                <th style="padding:10px 8px 13px 8px; text-align:center; width:56px; border:1px solid #3D2314;">Rank</th>
-                <th style="padding:10px 8px 13px 8px; text-align:center; width:64px; border:1px solid #3D2314;">No</th>
-                <th style="padding:10px 12px 13px 12px; text-align:left; border:1px solid #3D2314;">Nama Pangkalan</th>
-                ${currentBranch !== 'CCM' ? `<th style="padding:10px 10px 13px 10px; text-align:center; border:1px solid #3D2314;">Rincian Juri</th>` : ''}
-                <th style="padding:10px 12px 13px 12px; text-align:center; width:115px; border:1px solid #3D2314;">Nilai Akhir</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${sorted.map((item, idx) => {
-                const bg = idx % 2 === 0 ? '#FFFFFF' : '#FAF6F0';
-                const rankBadge = item.absent ? '-' : (item.nilaiAkhir !== null ? (item.ranking === 1 ? '🥇 1' : item.ranking === 2 ? '🥈 2' : item.ranking === 3 ? '🥉 3' : item.ranking) : '-');
-                const juriText = item.juriTotals.length
-                  ? item.juriTotals.map((v, ji) => `J${ji+1}: ${v || 0}`).join(' | ') + (item.pelanggaran > 0 ? ` (Min -${item.pelanggaran})` : '')
-                  : '-';
-                return `
-                  <tr style="background:${bg};">
-                    <td style="padding:9px 8px 12px 8px; text-align:center; font-weight:800; border:1px solid #E7DEC8;">${rankBadge}</td>
-                    <td style="padding:9px 8px 12px 8px; text-align:center; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${item.noUrut}</td>
-                    <td style="padding:9px 12px 12px 12px; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
-                      ${item.nama} ${item.absent ? makePosterPill("Tidak Hadir", "#E5E7EB", "#4B5563", "none", 10, 60) : ''}
-                    </td>
-                    ${currentBranch !== 'CCM' ? `<td style="padding:9px 10px 12px 10px; text-align:center; font-size:12px; font-weight:600; color:#3D2314; border:1px solid #E7DEC8;">${juriText}</td>` : ''}
-                    <td style="padding:9px 12px 12px 12px; text-align:center; font-weight:800; font-size:14px; color:${item.absent ? '#6B7280' : '#B45309'}; border:1px solid #E7DEC8;">
-                      ${item.absent ? '0' : fmtNum(item.nilaiAkhir)}
-                    </td>
-                  </tr>
-                `;
-              }).join('')}
-            </tbody>
-          </table>
-        </div>
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 26px 14px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
-          <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
-          <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
-        </div>
-      </div>
-    `;
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
 
-    currentPosterFilename = `Rekap_${currentBranch}_${currentLevel}_GardaScout.png`;
-    await renderStageToPreview();
+    let y = drawPosterHeader(
+      ctx,
+      W,
+      `REKAPITULASI NILAI ${branchLabel} — GARDA SCOUT 2026`,
+      `${lvlLabel} • YPI EL-Syarief, 12 Desember 2026`,
+      logo1,
+      logo2
+    );
+    y += 20;
+
+    const cols = currentBranch !== "CCM"
+      ? [
+          { label: "RANK", w: 58, align: "center" },
+          { label: "NO", w: 62, align: "center" },
+          { label: "NAMA PANGKALAN", w: 268, align: "left" },
+          { label: "RINCIAN JURI", w: 210, align: "center" },
+          { label: "NILAI AKHIR", w: 110, align: "center" }
+        ]
+      : [
+          { label: "RANK", w: 64, align: "center" },
+          { label: "NO", w: 68, align: "center" },
+          { label: "NAMA PANGKALAN", w: 456, align: "left" },
+          { label: "NILAI AKHIR", w: 120, align: "center" }
+        ];
+
+    let cx = padX;
+    cols.forEach(c => {
+      canvasCell(ctx, cx, y, c.w, tHeadH, c.label, {
+        bg: "#241409",
+        border: "#3D2314",
+        font: "800 11.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#FBBF24",
+        align: c.align
+      });
+      cx += c.w;
+    });
+    y += tHeadH;
+
+    sorted.forEach((item, idx) => {
+      const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
+      const rankTxt = item.absent ? "-" : (item.nilaiAkhir !== null ? item.ranking : "-");
+      const schoolLabel = item.absent ? `${item.nama} (Tidak Hadir)` : item.nama;
+      const juriText = item.juriTotals.length
+        ? item.juriTotals.map((v, ji) => `J${ji+1}: ${v || 0}`).join(' | ') + (item.pelanggaran > 0 ? ` (Min -${item.pelanggaran})` : '')
+        : '-';
+      const nilaiTxt = item.absent ? "0" : fmtNum(item.nilaiAkhir);
+
+      cx = padX;
+      canvasCell(ctx, cx, y, cols[0].w, rowH, rankTxt, {
+        bg: rowBg,
+        font: "800 13px 'Plus Jakarta Sans', sans-serif",
+        color: "#241409",
+        align: "center"
+      });
+      cx += cols[0].w;
+
+      canvasCell(ctx, cx, y, cols[1].w, rowH, item.noUrut, {
+        bg: rowBg,
+        font: "700 12.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#5C4636",
+        align: "center"
+      });
+      cx += cols[1].w;
+
+      canvasCell(ctx, cx, y, cols[2].w, rowH, schoolLabel, {
+        bg: rowBg,
+        font: "800 13px 'Plus Jakarta Sans', sans-serif",
+        color: item.absent ? "#6B7280" : "#241409",
+        align: "left"
+      });
+      cx += cols[2].w;
+
+      if (currentBranch !== "CCM") {
+        canvasCell(ctx, cx, y, cols[3].w, rowH, juriText, {
+          bg: rowBg,
+          font: "600 12px 'Plus Jakarta Sans', sans-serif",
+          color: "#3D2314",
+          align: "center"
+        });
+        cx += cols[3].w;
+
+        canvasCell(ctx, cx, y, cols[4].w, rowH, nilaiTxt, {
+          bg: rowBg,
+          font: "800 14px 'Plus Jakarta Sans', sans-serif",
+          color: item.absent ? "#6B7280" : "#B45309",
+          align: "center"
+        });
+      } else {
+        canvasCell(ctx, cx, y, cols[3].w, rowH, nilaiTxt, {
+          bg: rowBg,
+          font: "800 14px 'Plus Jakarta Sans', sans-serif",
+          color: item.absent ? "#6B7280" : "#B45309",
+          align: "center"
+        });
+      }
+
+      y += rowH;
+    });
+
+    y += 20;
+    drawPosterFooter(
+      ctx,
+      W,
+      y,
+      "Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief",
+      `Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}`
+    );
+
+    ctx.strokeStyle = "#241409";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
+
+    await finalizeCanvasToPreview(canvas, `Rekap_${currentBranch}_${currentLevel}_GardaScout.png`);
   }
 
   // D. POSTER RAPOR SATU CABANG
   async function generateJudgeReportPoster(schoolIdx) {
     if (!appData) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasLogo("logo1.png"), loadCanvasLogo("logo2.png")]);
+
     const rep = getJudgeReportData(currentLevel, currentBranch, schoolIdx);
     const branchLabel = rep.branch.replace('_', ' ');
     const lvlLabel = rep.level === "SD" ? "SD/MI" : "SMP/MTs";
     const now = new Date();
     const waktuCetak = `${now.getHours().toString().padStart(2,'0')}:${now.getMinutes().toString().padStart(2,'0')} WIB`;
-
     const fmtNum = (n) => Number.isInteger(n) ? n.toLocaleString('id-ID') : Number(n.toFixed(2)).toLocaleString('id-ID');
 
-    const stage = document.getElementById("offscreenPosterStage");
-    stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
-        <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:20px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
-          <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:58px; height:58px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
-              <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-            <div>
-              <div style="font-size:19px; font-weight:800; color:#FBBF24;">RAPOR PENILAIAN JURI — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px;">Transparansi Hasil Penilaian • YPI EL-Syarief, 12 Desember 2026</div>
-            </div>
-          </div>
-          <div style="width:58px; height:58px; display:flex; align-items:center; justify-content:center;">
-            <img src="logo1.png" style="width:100%; height:100%; object-fit:contain;" />
-          </div>
-        </div>
+    const W = 760;
+    const padX = 28;
+    const headerH = 104;
+    const metaH = 74;
+    const tHeadH = 36;
+    const rowH = 33;
+    const totalRowH = 36;
+    const summaryH = rep.penalty > 0 ? 156 : 128;
+    const footerH = 44;
+    const H = headerH + metaH + 18 + tHeadH + (rep.criteriaList.length * rowH) + totalRowH + 16 + summaryH + 20 + footerH;
 
-        <div style="background:#FAF6F0; padding:16px 28px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px;">
-          <table style="width:100%; border-collapse:collapse;">
-            <tr>
-              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Pangkalan</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${rep.schoolName}</td>
-            </tr>
-            <tr>
-              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Nomor Urut</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${rep.noUrut}</td>
-            </tr>
-          </table>
-          <table style="width:100%; border-collapse:collapse;">
-            <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Cabang Lomba</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#B45309; padding:3px 0 6px 0;">${branchLabel}</td>
-            </tr>
-            <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Tingkat</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${lvlLabel}</td>
-            </tr>
-          </table>
-        </div>
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
 
-        <div style="padding:18px 28px 10px 28px;">
-          <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
-            <thead>
-              <tr style="background:#241409; color:#FBBF24; font-weight:800; font-size:11px; text-transform:uppercase;">
-                <th style="padding:9px 8px 12px 8px; text-align:center; width:44px; border:1px solid #3D2314;">No</th>
-                <th style="padding:9px 12px 12px 12px; text-align:left; border:1px solid #3D2314;">Aspek Penilaian</th>
-                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:9px 10px 12px 10px; text-align:center; width:90px; border:1px solid #3D2314;">Juri ${i+1}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody>
-              ${rep.criteriaList.map((crit, idx) => `
-                <tr style="background:${idx % 2 === 0 ? '#FFFFFF' : '#FAF6F0'};">
-                  <td style="padding:7px 8px 10px 8px; text-align:center; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${idx + 1}</td>
-                  <td style="padding:7px 12px 10px 12px; font-weight:700; color:#241409; border:1px solid #E7DEC8;">${crit.label}</td>
-                  ${rep.judges.map(j => {
-                    const v = j.rows[schoolIdx][crit.col];
-                    return `<td style="padding:7px 10px 10px 10px; text-align:center; font-weight:800; color:#3D2314; border:1px solid #E7DEC8;">${v === "" ? "-" : v}</td>`;
-                  }).join('')}
-                </tr>
-              `).join('')}
-              <tr style="background:#FEF3C7; font-weight:800; color:#241409; font-size:13px;">
-                <td colspan="2" style="padding:9px 12px 12px 12px; border:1px solid #D97706;">TOTAL NILAI PER JURI</td>
-                ${rep.judgeTotals.map(tot => `<td style="padding:9px 10px 12px 10px; text-align:center; border:1px solid #D97706;">${tot}</td>`).join('')}
-              </tr>
-            </tbody>
-          </table>
-        </div>
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
 
-        <div style="padding:8px 28px 22px 28px;">
-          <div style="background:#FAF6F0; border:2px solid #D97706; border-radius:14px; padding:14px 20px;">
-            <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
-              <tr>
-                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0 7px 0;">Jumlah Nilai (${rep.nJudges} Juri)</td>
-                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
-                <td style="font-weight:800; color:#241409; padding:4px 0 7px 0;">${fmtNum(rep.sumAllJudges)}</td>
-              </tr>
-              <tr>
-                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0 7px 0;">Rata-Rata Nilai (÷ ${rep.nJudges} Juri)</td>
-                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
-                <td style="font-weight:800; color:#241409; padding:4px 0 7px 0;">${fmtNum(rep.avgScore)}</td>
-              </tr>
-              ${rep.penalty > 0 ? `
-                <tr style="color:#DC2626;">
-                  <td style="width:230px; font-weight:800; padding:4px 0 7px 0;">Pengurangan Pelanggaran</td>
-                  <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
-                  <td style="font-weight:800; padding:4px 0 7px 0;">- ${fmtNum(rep.penalty)}</td>
-                </tr>
-              ` : ''}
-              <tr>
-                <td colspan="3" style="padding-top:8px;">
-                  <div style="background:#241409; color:#FBBF24; border-radius:10px; padding:10px 16px 13px 16px; display:flex; align-items:center; justify-content:space-between;">
-                    <span style="font-size:14px; font-weight:800; letter-spacing:0.4px;">NILAI AKHIR RESMI</span>
-                    <span style="font-size:18px; font-weight:800; color:#FFFFFF;">${rep.absent ? '0 (Tidak Hadir)' : fmtNum(rep.finalScore)}</span>
-                  </div>
-                </td>
-              </tr>
-            </table>
-          </div>
-        </div>
+    let y = drawPosterHeader(
+      ctx,
+      W,
+      "RAPOR PENILAIAN JURI — GARDA SCOUT 2026",
+      "Transparansi Hasil Penilaian • YPI EL-Syarief, 12 Desember 2026",
+      logo1,
+      logo2
+    );
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 28px 14px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
-          <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
-          <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
-        </div>
-      </div>
-    `;
+    // Info Pangkalan
+    ctx.fillStyle = "#FAF6F0";
+    ctx.fillRect(0, y, W, metaH);
+    ctx.fillStyle = "#E7DEC8";
+    ctx.fillRect(0, y + metaH - 2, W, 2);
+
+    canvasText(ctx, "Pangkalan", 28, y + 24, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${rep.schoolName}`, 128, y + 24, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409", maxWidth: 270 });
+
+    canvasText(ctx, "Nomor Urut", 28, y + 50, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${rep.noUrut}`, 128, y + 50, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    canvasText(ctx, "Cabang Lomba", 425, y + 24, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${branchLabel}`, 540, y + 24, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#B45309" });
+
+    canvasText(ctx, "Tingkat", 425, y + 50, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${lvlLabel}`, 540, y + 50, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    y += metaH + 18;
+
+    // Tabel Aspek Penilaian (total lebar = 704px)
+    const jColW = 90;
+    const noW = 46;
+    const aspW = (W - padX * 2) - noW - (rep.nJudges * jColW);
+
+    let cx = padX;
+    canvasCell(ctx, cx, y, noW, tHeadH, "NO", { bg: "#241409", border: "#3D2314", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#FBBF24", align: "center" });
+    cx += noW;
+    canvasCell(ctx, cx, y, aspW, tHeadH, "ASPEK PENILAIAN", { bg: "#241409", border: "#3D2314", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#FBBF24", align: "left" });
+    cx += aspW;
+    for (let i = 0; i < rep.nJudges; i++) {
+      canvasCell(ctx, cx, y, jColW, tHeadH, `JURI ${i + 1}`, { bg: "#241409", border: "#3D2314", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#FBBF24", align: "center" });
+      cx += jColW;
+    }
+    y += tHeadH;
+
+    rep.criteriaList.forEach((crit, idx) => {
+      const rBg = idx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
+      cx = padX;
+      canvasCell(ctx, cx, y, noW, rowH, idx + 1, { bg: rBg, font: "700 12.5px 'Plus Jakarta Sans', sans-serif", color: "#5C4636", align: "center" });
+      cx += noW;
+      canvasCell(ctx, cx, y, aspW, rowH, crit.label, { bg: rBg, font: "700 12.5px 'Plus Jakarta Sans', sans-serif", color: "#241409", align: "left" });
+      cx += aspW;
+      rep.judges.forEach(j => {
+        const v = j.rows[schoolIdx][crit.col];
+        canvasCell(ctx, cx, y, jColW, rowH, v === "" ? "-" : v, { bg: rBg, font: "800 13px 'Plus Jakarta Sans', sans-serif", color: "#3D2314", align: "center" });
+        cx += jColW;
+      });
+      y += rowH;
+    });
+
+    // Baris Total Per Juri
+    cx = padX;
+    canvasCell(ctx, cx, y, noW + aspW, totalRowH, "TOTAL NILAI PER JURI", {
+      bg: "#FEF3C7",
+      border: "#D97706",
+      font: "800 13px 'Plus Jakarta Sans', sans-serif",
+      color: "#241409",
+      align: "left"
+    });
+    cx += noW + aspW;
+    rep.judgeTotals.forEach(tot => {
+      canvasCell(ctx, cx, y, jColW, totalRowH, tot, {
+        bg: "#FEF3C7",
+        border: "#D97706",
+        font: "800 13.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#241409",
+        align: "center"
+      });
+      cx += jColW;
+    });
+    y += totalRowH + 16;
+
+    // Kotak Ringkasan Perhitungan Nilai
+    canvasRoundRect(ctx, padX, y, W - padX * 2, summaryH, 14);
+    ctx.fillStyle = "#FAF6F0";
+    ctx.fill();
+    ctx.strokeStyle = "#D97706";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    let sy = y + 22;
+    canvasText(ctx, `Jumlah Nilai (${rep.nJudges} Juri)`, padX + 20, sy, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#3D2314" });
+    canvasText(ctx, `:  ${fmtNum(rep.sumAllJudges)}`, padX + 245, sy, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    sy += 26;
+    canvasText(ctx, `Rata-Rata Nilai (÷ ${rep.nJudges} Juri)`, padX + 20, sy, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#3D2314" });
+    canvasText(ctx, `:  ${fmtNum(rep.avgScore)}`, padX + 245, sy, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    if (rep.penalty > 0) {
+      sy += 26;
+      canvasText(ctx, "Pengurangan Pelanggaran", padX + 20, sy, { font: "800 13px 'Plus Jakarta Sans', sans-serif", color: "#DC2626" });
+      canvasText(ctx, `:  - ${fmtNum(rep.penalty)}`, padX + 245, sy, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#DC2626" });
+    }
+
+    sy += 20;
+    canvasRoundRect(ctx, padX + 16, sy, W - padX * 2 - 32, 42, 10);
+    ctx.fillStyle = "#241409";
+    ctx.fill();
+    canvasText(ctx, "NILAI AKHIR RESMI", padX + 34, sy + 21, {
+      font: "800 14px 'Plus Jakarta Sans', sans-serif",
+      color: "#FBBF24",
+      align: "left",
+      baseline: "middle"
+    });
+    canvasText(ctx, rep.absent ? "0 (Tidak Hadir)" : fmtNum(rep.finalScore), W - padX - 34, sy + 21, {
+      font: "800 18px 'Plus Jakarta Sans', sans-serif",
+      color: "#FFFFFF",
+      align: "right",
+      baseline: "middle"
+    });
+
+    y += summaryH + 20;
+    drawPosterFooter(
+      ctx,
+      W,
+      y,
+      "Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief",
+      `Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}`
+    );
+
+    ctx.strokeStyle = "#241409";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
 
     const safeName = rep.schoolName.replace(/[^a-zA-Z0-9]/g, "_");
-    currentPosterFilename = `Rapor_${rep.branch}_${safeName}.png`;
-    await renderStageToPreview();
+    await finalizeCanvasToPreview(canvas, `Rapor_${rep.branch}_${safeName}.png`);
   }
 
   // E. POSTER RAPOR LENGKAP 1 PANGKALAN (SELURUH 5 CABANG DALAM 1 HALAMAN HD)
   async function generateFullSchoolReportPoster(schoolIdx) {
     if (!appData) return;
+    if (document.fonts && document.fonts.ready) await document.fonts.ready;
+    const [logo1, logo2] = await Promise.all([loadCanvasLogo("logo1.png"), loadCanvasLogo("logo2.png")]);
+
     const lvlData = appData[currentLevel];
     const noUrut = lvlData.CCM[schoolIdx][0];
     const schoolName = lvlData.CCM[schoolIdx][1];
@@ -2017,148 +2401,173 @@
     const ccmRank = absent ? "-" : (lvlData.CCM[schoolIdx][3] !== "" ? `#${lvlData.CCM[schoolIdx][3]}` : "-");
 
     const branchKeys = ["LKBB", "PIONERING", "TARI", "HASTA_KARYA"];
-    const branchSectionsHtml = branchKeys.map(bKey => {
+    const reports = branchKeys.map(bKey => {
       const rep = getJudgeReportData(currentLevel, bKey, schoolIdx);
-      const bTitle = bKey.replace('_', ' ');
       const rkRaw = lvlData[bKey].rekapRows[schoolIdx][lvlData[bKey].rekapHeaders.indexOf("RANKING")];
       const rkTxt = absent ? "-" : (rkRaw !== "" ? `Rank #${rkRaw}` : "-");
+      return { bKey, bTitle: bKey.replace('_', ' '), rep, rkTxt };
+    });
 
-      return `
-        <div style="margin-top:16px; border:1.5px solid #D6CEC2; border-radius:14px; overflow:hidden;">
-          <div style="background:#241409; color:#FBBF24; padding:9px 16px 12px 16px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px; font-weight:800;">CABANG ${bTitle}</span>
-            <span style="font-size:12px; font-weight:800; color:#FFFFFF;">${rkTxt} • Nilai Akhir: ${rep.absent ? '0' : fmtNum(rep.finalScore)}</span>
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
-            <thead>
-              <tr style="background:#FAF6F0; color:#3D2314; font-weight:800; border-bottom:1.5px solid #D6CEC2;">
-                <th style="padding:7px 8px 10px 8px; text-align:center; width:38px;">No</th>
-                <th style="padding:7px 10px 10px 10px; text-align:left;">Aspek Penilaian</th>
-                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:7px 8px 10px 8px; text-align:center; width:76px;">Juri ${i+1}</th>`).join('')}
-              </tr>
-            </thead>
-            <tbody>
-              ${rep.criteriaList.map((crit, cIdx) => `
-                <tr style="background:${cIdx % 2 === 0 ? '#FFFFFF' : '#FAF6F0'}; border-bottom:1px solid #EFECE6;">
-                  <td style="padding:6px 8px 9px 8px; text-align:center; color:#5C4636; font-weight:700;">${cIdx + 1}</td>
-                  <td style="padding:6px 10px 9px 10px; color:#241409; font-weight:600;">${crit.label}</td>
-                  ${rep.judges.map(j => {
-                    const v = j.rows[schoolIdx][crit.col];
-                    return `<td style="padding:6px 8px 9px 8px; text-align:center; font-weight:800; color:#3D2314;">${v === "" ? "-" : v}</td>`;
-                  }).join('')}
-                </tr>
-              `).join('')}
-              <tr style="background:#FEF3C7; font-weight:800; color:#241409;">
-                <td colspan="2" style="padding:7px 10px 10px 10px;">TOTAL NILAI PER JURI (Jumlah: ${fmtNum(rep.sumAllJudges)} • Rata-rata: ${fmtNum(rep.avgScore)}${rep.penalty > 0 ? ` • Min: -${fmtNum(rep.penalty)}` : ''})</td>
-                ${rep.judgeTotals.map(tot => `<td style="padding:7px 8px 10px 8px; text-align:center;">${tot}</td>`).join('')}
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      `;
-    }).join('');
+    const W = 760;
+    const padX = 28;
+    const headerH = 104;
+    const metaH = 74;
+    const secHeadH = 34;
+    const tHeadH = 30;
+    const rowH = 27;
+    const totRowH = 31;
+    const secGap = 14;
+    const footerH = 44;
 
-    const stage = document.getElementById("offscreenPosterStage");
-    stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
-        <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:20px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
-          <div style="display:flex; align-items:center; gap:16px;">
-            <div style="width:58px; height:58px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
-              <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
-            </div>
-            <div>
-              <div style="font-size:19px; font-weight:800; color:#FBBF24;">RAPOR LENGKAP PANGKALAN — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px;">Rekapitulasi Seluruh Cabang Lomba • YPI EL-Syarief, 12 Desember 2026</div>
-            </div>
-          </div>
-          <div style="width:58px; height:58px; display:flex; align-items:center; justify-content:center;">
-            <img src="logo1.png" style="width:100%; height:100%; object-fit:contain;" />
-          </div>
-        </div>
+    let totalSectionsH = 0;
+    reports.forEach(r => {
+      totalSectionsH += secHeadH + tHeadH + (r.rep.criteriaList.length * rowH) + totRowH + secGap;
+    });
+    const ccmBoxH = 36;
+    const H = headerH + metaH + 16 + totalSectionsH + ccmBoxH + 22 + footerH;
 
-        <div style="background:#FAF6F0; padding:16px 28px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1.2fr 1fr; gap:16px; font-size:13px;">
-          <table style="width:100%; border-collapse:collapse;">
-            <tr>
-              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Pangkalan</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${schoolName}</td>
-            </tr>
-            <tr>
-              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Nomor Urut</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${noUrut}</td>
-            </tr>
-          </table>
-          <table style="width:100%; border-collapse:collapse;">
-            <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Tingkat</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${lvlLabel}</td>
-            </tr>
-            <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Klasemen Umum</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
-              <td style="font-weight:800; color:#B45309; padding:3px 0 6px 0;">Peringkat #${juRow.peringkat} (${juRow.totalPoin} Poin)</td>
-            </tr>
-          </table>
-        </div>
+    const scale = 2;
+    const canvas = document.createElement("canvas");
+    canvas.width = W * scale;
+    canvas.height = H * scale;
+    const ctx = canvas.getContext("2d");
+    ctx.scale(scale, scale);
 
-        <div style="padding:14px 28px 24px 28px;">
-          ${branchSectionsHtml}
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
 
-          <!-- CABANG CCM -->
-          <div style="margin-top:16px; border:1.5px solid #D6CEC2; border-radius:14px; overflow:hidden;">
-            <div style="background:#241409; color:#FBBF24; padding:9px 16px 12px 16px; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:13px; font-weight:800;">CABANG CERDAS CERMAT (CCM)</span>
-              <span style="font-size:12px; font-weight:800; color:#FFFFFF;">${ccmRank} • Nilai Akhir: ${ccmScore}</span>
-            </div>
-          </div>
-        </div>
+    let y = drawPosterHeader(
+      ctx,
+      W,
+      "RAPOR LENGKAP PANGKALAN — GARDA SCOUT 2026",
+      "Rekapitulasi Seluruh Cabang Lomba • YPI EL-Syarief, 12 Desember 2026",
+      logo1,
+      logo2
+    );
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 28px 14px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
-          <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
-          <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
-        </div>
-      </div>
-    `;
+    // Info Pangkalan
+    ctx.fillStyle = "#FAF6F0";
+    ctx.fillRect(0, y, W, metaH);
+    ctx.fillStyle = "#E7DEC8";
+    ctx.fillRect(0, y + metaH - 2, W, 2);
+
+    canvasText(ctx, "Pangkalan", 28, y + 24, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${schoolName}`, 122, y + 24, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409", maxWidth: 280 });
+
+    canvasText(ctx, "Nomor Urut", 28, y + 50, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${noUrut}`, 122, y + 50, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    canvasText(ctx, "Tingkat", 425, y + 24, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  ${lvlLabel}`, 542, y + 24, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#241409" });
+
+    canvasText(ctx, "Klasemen Umum", 425, y + 50, { font: "700 13px 'Plus Jakarta Sans', sans-serif", color: "#5C4636" });
+    canvasText(ctx, `:  Peringkat #${juRow.peringkat} (${juRow.totalPoin} Poin)`, 542, y + 50, { font: "800 13.5px 'Plus Jakarta Sans', sans-serif", color: "#B45309" });
+
+    y += metaH + 16;
+
+    const boxW = W - padX * 2;
+    const noW = 42;
+    const jColW = 78;
+
+    reports.forEach(({ bTitle, rep, rkTxt }) => {
+      // Bar Judul Cabang
+      ctx.fillStyle = "#241409";
+      ctx.fillRect(padX, y, boxW, secHeadH);
+      canvasText(ctx, `CABANG ${bTitle}`, padX + 14, y + secHeadH / 2, {
+        font: "800 12.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#FBBF24",
+        align: "left",
+        baseline: "middle"
+      });
+      canvasText(ctx, `${rkTxt} • Nilai Akhir: ${rep.absent ? "0" : fmtNum(rep.finalScore)}`, W - padX - 14, y + secHeadH / 2, {
+        font: "800 12px 'Plus Jakarta Sans', sans-serif",
+        color: "#FFFFFF",
+        align: "right",
+        baseline: "middle"
+      });
+      y += secHeadH;
+
+      const aspW = boxW - noW - (rep.nJudges * jColW);
+      let cx = padX;
+      canvasCell(ctx, cx, y, noW, tHeadH, "No", { bg: "#FAF6F0", border: "#D6CEC2", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#3D2314", align: "center" });
+      cx += noW;
+      canvasCell(ctx, cx, y, aspW, tHeadH, "Aspek Penilaian", { bg: "#FAF6F0", border: "#D6CEC2", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#3D2314", align: "left" });
+      cx += aspW;
+      for (let i = 0; i < rep.nJudges; i++) {
+        canvasCell(ctx, cx, y, jColW, tHeadH, `Juri ${i + 1}`, { bg: "#FAF6F0", border: "#D6CEC2", font: "800 11px 'Plus Jakarta Sans', sans-serif", color: "#3D2314", align: "center" });
+        cx += jColW;
+      }
+      y += tHeadH;
+
+      rep.criteriaList.forEach((crit, cIdx) => {
+        const rBg = cIdx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
+        cx = padX;
+        canvasCell(ctx, cx, y, noW, rowH, cIdx + 1, { bg: rBg, border: "#E7DEC8", font: "700 11.5px 'Plus Jakarta Sans', sans-serif", color: "#5C4636", align: "center" });
+        cx += noW;
+        canvasCell(ctx, cx, y, aspW, rowH, crit.label, { bg: rBg, border: "#E7DEC8", font: "600 11.5px 'Plus Jakarta Sans', sans-serif", color: "#241409", align: "left" });
+        cx += aspW;
+        rep.judges.forEach(j => {
+          const v = j.rows[schoolIdx][crit.col];
+          canvasCell(ctx, cx, y, jColW, rowH, v === "" ? "-" : v, { bg: rBg, border: "#E7DEC8", font: "800 12px 'Plus Jakarta Sans', sans-serif", color: "#3D2314", align: "center" });
+          cx += jColW;
+        });
+        y += rowH;
+      });
+
+      const totLabel = `TOTAL NILAI PER JURI (Jumlah: ${fmtNum(rep.sumAllJudges)} • Rata-rata: ${fmtNum(rep.avgScore)}${rep.penalty > 0 ? ` • Min: -${fmtNum(rep.penalty)}` : ''})`;
+      cx = padX;
+      canvasCell(ctx, cx, y, noW + aspW, totRowH, totLabel, {
+        bg: "#FEF3C7",
+        border: "#D6CEC2",
+        font: "800 11.5px 'Plus Jakarta Sans', sans-serif",
+        color: "#241409",
+        align: "left"
+      });
+      cx += noW + aspW;
+      rep.judgeTotals.forEach(tot => {
+        canvasCell(ctx, cx, y, jColW, totRowH, tot, {
+          bg: "#FEF3C7",
+          border: "#D6CEC2",
+          font: "800 12px 'Plus Jakarta Sans', sans-serif",
+          color: "#241409",
+          align: "center"
+        });
+        cx += jColW;
+      });
+      y += totRowH + secGap;
+    });
+
+    // Baris CCM
+    ctx.fillStyle = "#241409";
+    ctx.fillRect(padX, y, boxW, ccmBoxH);
+    canvasText(ctx, "CABANG CERDAS CERMAT (CCM)", padX + 14, y + ccmBoxH / 2, {
+      font: "800 12.5px 'Plus Jakarta Sans', sans-serif",
+      color: "#FBBF24",
+      align: "left",
+      baseline: "middle"
+    });
+    canvasText(ctx, `${ccmRank} • Nilai Akhir: ${ccmScore}`, W - padX - 14, y + ccmBoxH / 2, {
+      font: "800 12px 'Plus Jakarta Sans', sans-serif",
+      color: "#FFFFFF",
+      align: "right",
+      baseline: "middle"
+    });
+    y += ccmBoxH + 22;
+
+    drawPosterFooter(
+      ctx,
+      W,
+      y,
+      "Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief",
+      `Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}`
+    );
+
+    ctx.strokeStyle = "#241409";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, W - 4, H - 4);
 
     const safeName = schoolName.replace(/[^a-zA-Z0-9]/g, "_");
-    currentPosterFilename = `Rapor_Lengkap_${safeName}_${currentLevel}.png`;
-    await renderStageToPreview();
-  }
-
-  async function renderStageToPreview() {
-    const target = document.getElementById("posterCaptureTarget");
-    if (!target) return;
-    try {
-      if (document.fonts && document.fonts.ready) {
-        await document.fonts.ready;
-      }
-      const canvas = await html2canvas(target, {
-        scale: 2,
-        useCORS: true,
-        backgroundColor: "#FFFFFF",
-        onclone: (clonedDoc) => {
-          const el = clonedDoc.getElementById("posterCaptureTarget");
-          if (el) {
-            el.style.fontFeatureSettings = '"liga" 0';
-            clonedDoc.querySelectorAll("#posterCaptureTarget td, #posterCaptureTarget th").forEach(cell => {
-              cell.style.verticalAlign = "middle";
-              cell.style.lineHeight = "1.2";
-            });
-          }
-        }
-      });
-      const dataUrl = canvas.toDataURL("image/png");
-      document.getElementById("posterPreviewImg").src = dataUrl;
-      canvas.toBlob((blob) => {
-        currentPosterBlob = blob;
-      }, "image/png");
-      document.getElementById("posterPreviewModal").classList.remove("hidden");
-    } catch (err) {
-      alert("Gagal membuat gambar rekap. Silakan coba lagi.");
-      console.error(err);
-    }
+    await finalizeCanvasToPreview(canvas, `Rapor_Lengkap_${safeName}_${currentLevel}.png`);
   }
 
   function closePosterModal() {
@@ -2166,7 +2575,7 @@
   }
 
   function downloadPosterImage() {
-    const imgSrc = document.getElementById("posterPreviewImg").src;
+    const imgSrc = currentPosterDataUrl || document.getElementById("posterPreviewImg").src;
     if (!imgSrc) return;
     const link = document.createElement("a");
     link.href = imgSrc;
