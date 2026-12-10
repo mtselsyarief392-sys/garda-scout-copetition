@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>Garda Scout Competition 2026 • YPI EL-Syarief</title>
+  <meta name="theme-color" content="#241409" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./logo2.png" />
+  <link rel="apple-touch-icon" href="./logo2.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-dark: #140b05;
+      --bg-card: #211309;
+      --bg-elevated: #2c1a0d;
+      --border-gold: rgba(251, 191, 36, 0.25);
+      --gold-primary: #fbbf24;
+      --gold-bright: #fde68a;
+      --amber-accent: #f59e0b;
+      --text-main: #fef3c7;
+      --text-muted: #d6c3a5;
+      --green-ok: #10b981;
+      --red-danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #2c180a 0%, #140b05 60%, #0d0703 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding-bottom: 48px;
+    }
+
+    /* HEADER */
+    .topbar {
+      background: linear-gradient(180deg, rgba(36, 20, 9, 0.98) 0%, rgba(22, 12, 5, 0.95) 100%);
+      border-bottom: 1px solid var(--border-gold);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand img.logo-round {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--gold-primary);
+      background: #fff;
+    }
+    .brand-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      color: var(--gold-primary);
+      line-height: 1.2;
+    }
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6ee7b7;
+    }
+    .live-badge.final {
+      background: rgba(251, 191, 36, 0.18);
+      border-color: var(--gold-primary);
+      color: var(--gold-bright);
+    }
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #10b981;
+      animation: pulse 1.6s infinite;
+    }
+    .live-badge.final .pulse-dot { background: var(--gold-primary); animation: none; }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.3); }
+    }
+
+    /* BUTTONS */
+    .btn {
+      border: 1px solid var(--border-gold);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.18s ease;
+    }
+    .btn:hover { border-color: var(--gold-primary); transform: translateY(-1px); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #1a0d04;
+      border: none;
+    }
+    .btn-gold:hover { filter: brightness(1.08); }
+    .btn-green {
+      background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+      color: #fff;
+      border: none;
+    }
+    .btn-red {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(239, 68, 68, 0.45);
+      color: #fca5a5;
+    }
+
+    /* CONTAINER & HERO */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 18px 16px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(44, 26, 13, 0.9) 0%, rgba(28, 15, 7, 0.95) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .hero-left img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+    }
+    .hero-title {
+      font-family: 'Cinzel', serif;
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--gold-primary);
+    }
+    .hero-meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* LEVEL SWITCHER */
+    .level-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .level-tabs {
+      display: inline-flex;
+      background: var(--bg-card);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+    }
+    .level-tab {
+      padding: 9px 18px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-weight: 800;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .level-tab.active {
+      background: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+      color: #1c0f06;
+    }
+
+    /* BRANCH TABS */
+    .branch-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 16px;
+    }
+    .branch-tab {
+      padding: 9px 15px;
+      border-radius: 10px;
+      border: 1px solid var(--border-gold);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .branch-tab.active {
+      background: rgba(251, 191, 36, 0.16);
+      border-color: var(--gold-primary);
+      color: var(--gold-bright);
+    }
+
+    /* CARD & TABLES */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid rgba(251, 191, 36, 0.14);
+    }
+    .card-title {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold-primary);
+    }
+    .card-sub {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(251, 191, 36, 0.16);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+    th {
+      background: #2f1b0d;
+      color: var(--gold-primary);
+      font-weight: 800;
+      text-align: center;
+      padding: 11px 10px;
+      border-bottom: 1px solid var(--border-gold);
+      white-space: nowrap;
+    }
+    th.left, td.left { text-align: left; }
+    td {
+      padding: 10px;
+      text-align: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      white-space: nowrap;
+    }
+    tr:hover td { background: rgba(251, 191, 36, 0.05); }
+    tr.absent-row td { opacity: 0.45; }
+
+    .rank-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.8rem;
+      background: rgba(255,255,255,0.08);
+    }
+    .rank-1 { background: linear-gradient(135deg, #fde047, #eab308); color: #1c0f06; }
+    .rank-2 { background: linear-gradient(135deg, #e2e8f0, #94a3b8); color: #0f172a; }
+    .rank-3 { background: linear-gradient(135deg, #fdba74, #c2410c); color: #fff; }
+
+    .pt-pill {
+      display: inline-block;
+      min-width: 30px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 0.78rem;
+    }
+    .pt-6 { background: rgba(250, 204, 21, 0.22); color: #fde047; border: 1px solid rgba(250, 204, 21, 0.5); }
+    .pt-3 { background: rgba(148, 163, 184, 0.22); color: #e2e8f0; border: 1px solid rgba(148, 163, 184, 0.45); }
+    .pt-2 { background: rgba(251, 146, 60, 0.22); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.45); }
+    .pt-0 { color: #786855; }
+
+    /* RAPOR GRID */
+    .rapor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 14px;
+    }
+    .rapor-box {
+      background: var(--bg-elevated);
+      border: 1px solid rgba(251, 191, 36, 0.18);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .rapor-box h4 {
+      color: var(--gold-primary);
+      font-size: 0.88rem;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* OPERATOR PANEL */
+    .op-panel {
+      display: none;
+      border: 2px solid var(--gold-primary);
+      background: #1b0f07;
+    }
+    .op-panel.open { display: block; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+    select, input[type="number"], input[type="text"], input[type="password"] {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid var(--border-gold);
+      background: #120904;
+      color: var(--text-main);
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--gold-primary);
+    }
+
+    .criteria-inputs {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .crit-item {
+      background: var(--bg-elevated);
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid rgba(251, 191, 36, 0.15);
+    }
+    .crit-item label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--gold-primary);
+      border-radius: 16px;
+      padding: 20px;
+      width: 100%;
+      max-width: 400px;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2b190c;
+      border: 1px solid var(--gold-primary);
+      color: var(--text-main);
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+      z-index: 200;
+      display: none;
+    }
+    .toast.show { display: block; }
+
+    .loader-bar {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold-primary), transparent);
+      background-size: 200% 100%;
+      animation: shimmer 1.2s infinite;
+      display: none;
+    }
+    .loader-bar.active { display: block; }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <img src="./logo2.png" alt="Logo" class="logo-round" onerror="this.style.display='none'" />
+        <div>
+          <div class="brand-title">GARDA SCOUT COMPETITION 2026</div>
+          <div class="brand-sub">YPI EL-Syarief • Sabtu, 12 Desember 2026</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <span id="statusBadge" class="live-badge">
+          <span class="pulse-dot"></span>
+          <span id="statusText">LIVE SCORE</span>
+        </span>
+        <button class="btn" onclick="loadData(true)" title="Perbarui Data">🔄 Refresh</button>
+        <button id="btnOperatorToggle" class="btn btn-gold" onclick="handleOperatorBtn()">🔐 Panel Operator</button>
+      </div>
+    </div>
+    <div id="loaderBar" class="loader-bar"></div>
+  </header>
+
+  <main class="container">
+
+    <!-- HERO -->
+    <section class="hero-banner">
+      <div class="hero-left">
+        <img src="./logo1.png" alt="Garda Scout Logo" onerror="this.style.display='none'" />
+        <div>
+          <div class="hero-title">LIVE SCOREBOARD & REKAPITULASI RESMI</div>
+          <div class="hero-meta">Sistem Penilaian Otomatis • Juara 1 (6 Poin) • Juara 2 (3 Poin) • Juara 3 (2 Poin)</div>
+          <div id="lastUpdated" class="hero-meta" style="font-size:0.74rem; margin-top:4px; color:#fbbf24;">Memuat data dari server...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- OPERATOR PANEL (MUNCUL SETELAH LOGIN) -->
+    <section id="operatorPanel" class="card op-panel">
+      <div class="card-header">
+        <div>
+          <div class="card-title">🛠️ PANEL INPUT NILAI & KONTROL OPERATOR</div>
+          <div class="card-sub">Data tersimpan langsung ke Google Sheets dan otomatis terhitung di klasemen</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button id="btnLockToggle" class="btn" onclick="toggleFinalLock()">🔓 Kunci Hasil Final</button>
+          <button class="btn btn-red" onclick="openResetModal()">🗑️ Reset Simulasi</button>
+          <button class="btn" onclick="logoutOperator()">Keluar</button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="field">
+          <label>Tingkat Lomba</label>
+          <select id="opLevel" onchange="onOpLevelChange()">
+            <option value="SD">SD / MI (12 Pangkalan)</option>
+            <option value="SMP">SMP / MTs (6 Pangkalan)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Pangkalan Peserta</label>
+          <select id="opSchool" onchange="renderOperatorInputs()"></select>
+        </div>
+        <div class="field">
+          <label>Cabang Lomba</label>
+          <select id="opBranch" onchange="onOpBranchChange()">
+            <option value="LKBB">LKBB</option>
+            <option value="PIONERING">Pionering</option>
+            <option value="TARI">Tari Kreasi</option>
+            <option value="HASTA_KARYA">Hasta Karya</option>
+            <option value="CCM">Cerdas Cermat (CCM)</option>
+          </select>
+        </div>
+        <div class="field" id="opJudgeWrap">
+          <label>Juri / Pelanggaran</label>
+          <select id="opJudge" onchange="renderOperatorInputs()"></select>
+        </div>
+      </div>
+
+      <!-- STATUS KEHADIRAN PANGKALAN -->
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; background:#26150a; padding:10px 12px; border-radius:10px; border:1px solid rgba(251,191,36,0.18); margin-bottom:12px;">
+        <span id="absentStatusLabel" style="font-size:0.82rem; font-weight:700;">Status Kehadiran Pangkalan: HADIR</span>
+        <button id="btnToggleAbsent" class="btn" onclick="toggleSchoolAbsent()">Tandai Tidak Hadir</button>
+      </div>
+
+      <!-- FORM KRITERIA DINAMIS -->
+      <div id="opInputsContainer"></div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:14px;">
+        <button id="btnSaveScore" class="btn btn-green" onclick="saveOperatorScore()">💾 Simpan Nilai ke Server</button>
+      </div>
+    </section>
+
+    <!-- LEVEL TABS (SD / SMP) -->
+    <div class="level-bar">
+      <div class="level-tabs">
+        <button id="tabSD" class="level-tab active" onclick="switchLevel('SD')">TINGKAT SD / MI</button>
+        <button id="tabSMP" class="level-tab" onclick="switchLevel('SMP')">TINGKAT SMP / MTs</button>
+      </div>
+    </div>
+
+    <!-- BRANCH NAVIGATION TABS -->
+    <nav class="branch-tabs">
+      <button class="branch-tab active" data-view="JUARA_UMUM" onclick="switchView('JUARA_UMUM')">🏆 Klasemen Juara Umum</button>
+      <button class="branch-tab" data-view="LKBB" onclick="switchView('LKBB')">🎖️ Rekap LKBB</button>
+      <button class="branch-tab" data-view="PIONERING" onclick="switchView('PIONERING')">⛺ Rekap Pionering</button>
+      <button class="branch-tab" data-view="TARI" onclick="switchView('TARI')">💃 Rekap Tari</button>
+      <button class="branch-tab" data-view="HASTA_KARYA" onclick="switchView('HASTA_KARYA')">🎨 Rekap Hasta Karya</button>
+      <button class="branch-tab" data-view="CCM" onclick="switchView('CCM')">🧠 Rekap CCM</button>
+      <button class="branch-tab" data-view="RAPOR" onclick="switchView('RAPOR')">📄 Rapor Per Pangkalan</button>
+    </nav>
+
+    <!-- MAIN CONTENT VIEW -->
+    <section id="viewContainer"></section>
+
+  </main>
+
+  <!-- MODAL LOGIN OPERATOR -->
+  <div id="loginModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:var(--gold-primary); margin-bottom:6px;">🔐 Login Operator Panitia</h3>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Masukkan akun operator untuk mengelola penilaian.</p>
+      <div class="field" style="margin-bottom:10px;">
+        <label>Username</label>
+        <input type="text" id="loginUser" placeholder="admin" />
+      </div>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Password</label>
+        <input type="password" id="loginPass" placeholder="••••••••" onkeydown="if(event.key==='Enter') submitLogin()" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeModal('loginModal')">Batal</button>
+        <button id="btnDoLogin" class="btn btn-gold" onclick="submitLogin()">Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL RESET SIMULASI -->
+  <div id="resetModal" class="modal-backdrop">
+    <div class="modal-box">
+      <h3 style="color:#fca5a5; margin-bottom:6px;">⚠️ Reset Semua Nilai Simulasi</h3>
+      <p style="font-size:0.8rem; color:var(--text-muted); margin-bottom:14px;">Seluruh nilai di SD & SMP akan dikosongkan kembali. Masukkan password reset untuk melanjutkan.</p>
+      <div class="field" style="margin-bottom:16px;">
+        <label>Password Reset</label>
+        <input type="password" id="resetPassInput" placeholder="Masukkan password reset" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button class="btn" onclick="closeModal('resetModal')">Batal</button>
+        <button id="btnDoReset" class="btn btn-red" onclick="submitReset()">Reset Sekarang</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI BACKEND WEB APP (ARSITEKTUR 2 SHEET)
+    // =========================================================================
+    const API_URL = "https://script.google.com/macros/s/AKfycbzTfDyIfx0Vr2l3koBuGklYO-MueaNa9ejRJ2AxXv40OPkKl5UnNfEyrTdjuDLZcy_e/exec";
+
+    const CRITERIA_DEF = {
+      LKBB_SD: [
+        "Sikap Sempurna", "Hormat", "Berhitung", "Istirahat Ditempat",
+        "Parade Istirahat", "Periksa Kerapihan", "Setengah Lengan Lencang Kanan",
+        "Lencang Kanan", "Hadap Kanan", "Lencang Depan", "Hadap Kiri",
+        "Hadap Serong Kanan", "Hadap Serong Kiri", "Balik Kanan", "Jalan Ditempat",
+        "Yel-Yel: Kesulitan Gerakan", "Yel-Yel: Kekompakan", "Yel-Yel: Suara & Ekspresi",
+        "Danton: Intonasi Suara", "Danton: Penguasaan Lapangan"
+      ],
+      LKBB_SMP: [
+        "Sikap Sempurna", "Hormat", "Berhitung", "Istirahat Ditempat",
+        "Parade Istirahat", "Periksa Kerapihan",
+        "Lencang Kanan", "Hadap Kanan", "Lencang Depan", "Hadap Kiri",
+        "Hadap Serong Kanan", "Hadap Serong Kiri", "Balik Kanan", "Jalan Ditempat",
+        "Yel-Yel: Kesulitan Gerakan", "Yel-Yel: Kekompakan", "Yel-Yel: Suara & Ekspresi",
+        "Danton: Intonasi Suara", "Danton: Penguasaan Lapangan"
+      ],
+      PIONERING: ["Kreativitas", "Ketepatan Simpul", "Kekuatan"],
+      TARI: ["Penampilan & Kekompakan", "Kesesuaian Tema", "Kreativitas"],
+      HASTA_KARYA: ["Kreativitas", "Kebersihan & Kerapihan", "Penyajian/Plating"]
+    };
+
+    let appData = null;
+    let currentLevel = "SD";
+    let currentView = "JUARA_UMUM";
+    let selectedRaporIdx = 0;
+    let authToken = sessionStorage.getItem("garda_token") || "";
+    let logo1Img = null;
+    let logo2Img = null;
+
+    // Preload Logo untuk Canvas Poster HD
+    (function preloadLogos() {
+      const i1 = new Image();
+      i1.crossOrigin = "anonymous";
+      i1.onload = () => { logo1Img = i1; };
+      i1.src = "./logo1.png";
+
+      const i2 = new Image();
+      i2.crossOrigin = "anonymous";
+      i2.onload = () => { logo2Img = i2; };
+      i2.src = "./logo2.png";
+    })();
+
+    // Register Service Worker
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    function setLoading(isLoading) {
+      document.getElementById("loaderBar").classList.toggle("active", isLoading);
+    }
+
+    // =========================================================================
+    // LOAD DATA DARI GOOGLE APPS SCRIPT
+    // =========================================================================
+    async function loadData(manual = false) {
+      setLoading(true);
+      try {
+        const res = await fetch(`${API_URL}?action=getAll&t=${Date.now()}`);
+        const json = await res.json();
+        if (json.status === "ok") {
+          appData = json.data;
+          updateStatusUI();
+          renderCurrentView();
+          if (authToken) refreshOperatorSelectors();
+          const dt = new Date(json.timestamp || Date.now());
+          document.getElementById("lastUpdated").textContent =
+            `Terakhir diperbarui: ${dt.toLocaleTimeString("id-ID")} WIB`;
+          if (manual) showToast("✅ Data terbaru berhasil dimuat");
+        } else {
+          showToast("⚠️ " + (json.message || "Gagal memuat data"));
+        }
+      } catch (err) {
+        showToast("⚠️ Koneksi terganggu, mencoba memuat ulang...");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function updateStatusUI() {
+      if (!appData) return;
+      const isLocked = appData.meta?.finalLock?.[currentLevel];
+      const badge = document.getElementById("statusBadge");
+      const text = document.getElementById("statusText");
+      if (isLocked) {
+        badge.classList.add("final");
+        text.textContent = `OFFICIAL FINAL (${currentLevel})`;
+      } else {
+        badge.classList.remove("final");
+        text.textContent = `LIVE SCORE (${currentLevel})`;
+      }
+
+      const btnLock = document.getElementById("btnLockToggle");
+      if (btnLock) {
+        btnLock.textContent = isLocked ? `🔒 Terkunci (${currentLevel})` : `🔓 Kunci Final (${currentLevel})`;
+      }
+
+      const opPanel = document.getElementById("operatorPanel");
+      const btnOp = document.getElementById("btnOperatorToggle");
+      if (authToken) {
+        opPanel.classList.add("open");
+        btnOp.textContent = "🛠️ Operator Aktif";
+      } else {
+        opPanel.classList.remove("open");
+        btnOp.textContent = "🔐 Panel Operator";
+      }
+    }
+
+    function switchLevel(lvl) {
+      currentLevel = lvl;
+      selectedRaporIdx = 0;
+      document.getElementById("tabSD").classList.toggle("active", lvl === "SD");
+      document.getElementById("tabSMP").classList.toggle("active", lvl === "SMP");
+      updateStatusUI();
+      renderCurrentView();
+    }
+
+    function switchView(view) {
+      currentView = view;
+      document.querySelectorAll(".branch-tab").forEach(b => {
+        b.classList.toggle("active", b.dataset.view === view);
+      });
+      renderCurrentView();
+    }
+
+    // =========================================================================
+    // RENDER TAMPILAN UTAMA (KLASEMEN, REKAP CABANG, RAPOR PANGKALAN)
+    // =========================================================================
+    function renderCurrentView() {
+      const container = document.getElementById("viewContainer");
+      if (!appData) {
+        container.innerHTML = `<div class="card"><p style="text-align:center; padding:24px; color:var(--text-muted);">Sedang mengambil data dari server...</p></div>`;
+        return;
+      }
+
+      const lvlData = appData[currentLevel];
+      const levelTitle = currentLevel === "SD" ? "TINGKAT SD / MI" : "TINGKAT SMP / MTs";
+
+      if (currentView === "JUARA_UMUM") {
+        const rowsHtml = lvlData.juaraUmum.map(row => {
+          const rkClass = row.peringkat === 1 ? "rank-1" : row.peringkat === 2 ? "rank-2" : row.peringkat === 3 ? "rank-3" : "";
+          const ptBadge = (p) => `<span class="pt-pill pt-${p}">${p}</span>`;
+          return `
+            <tr class="${row.absent ? "absent-row" : ""}">
+              <td><span class="rank-pill ${rkClass}">${row.peringkat}</span></td>
+              <td>${String(row.noUrut).padStart(3, "0")}</td>
+              <td class="left" style="font-weight:700;">${row.nama} ${row.absent ? '<span style="color:#fca5a5;font-size:0.72rem;">(TIDAK HADIR)</span>' : ""}</td>
+              <td>${ptBadge(row.lkbb)}</td>
+              <td>${ptBadge(row.pionering)}</td>
+              <td>${ptBadge(row.tari)}</td>
+              <td>${ptBadge(row.hastakarya)}</td>
+              <td>${ptBadge(row.ccm)}</td>
+              <td style="font-weight:900; color:var(--gold-primary); font-size:0.95rem;">${row.totalPoin}</td>
+              <td style="color:var(--text-muted); font-size:0.78rem;">${row.tieBreaker.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🏆 KLASEMEN JUARA UMUM — ${levelTitle}</div>
+                <div class="card-sub">Urutan berdasarkan Total Poin Juara Cabang, diikuti Total Nilai Keseluruhan (Tie-Breaker)</div>
+              </div>
+              <button class="btn btn-gold" onclick="downloadKlasemenPoster()">📸 Unduh Poster Klasemen HD</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>POS</th>
+                    <th>NO</th>
+                    <th class="left">NAMA PANGKALAN</th>
+                    <th>LKBB</th>
+                    <th>PIONERING</th>
+                    <th>TARI</th>
+                    <th>HASTA KARYA</th>
+                    <th>CCM</th>
+                    <th>TOTAL POIN</th>
+                    <th>AKUMULASI NILAI</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (currentView === "RAPOR") {
+        renderRaporView(container, lvlData, levelTitle);
+        return;
+      }
+
+      // REKAP CABANG (LKBB, PIONERING, TARI, HASTA_KARYA, CCM)
+      const branchNames = {
+        LKBB: "LOMBA KETANGKASAN BARIS BERBARIS (LKBB)",
+        PIONERING: "PIONERING",
+        TARI: "TARI KREASI",
+        HASTA_KARYA: "HASTA KARYA",
+        CCM: "CERDAS CERMAT (CCM)"
+      };
+
+      if (currentView === "CCM") {
+        const rowsHtml = lvlData.CCM.map((r, idx) => {
+          const isAbsent = (appData.meta?.absentSchools || []).includes(`${currentLevel}_${idx}`);
+          const rk = r[3];
+          const rkClass = rk === 1 ? "rank-1" : rk === 2 ? "rank-2" : rk === 3 ? "rank-3" : "";
+          return `
+            <tr class="${isAbsent ? "absent-row" : ""}">
+              <td>${r[0]}</td>
+              <td class="left" style="font-weight:700;">${r[1]}</td>
+              <td style="font-weight:800; color:var(--gold-bright);">${r[2] !== "" ? r[2] : "-"}</td>
+              <td>${rk ? `<span class="rank-pill ${rkClass}">${rk}</span>` : "-"}</td>
+            </tr>
+          `;
+        }).join("");
+
+        container.innerHTML = `
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <div class="card-title">🧠 REKAPITULASI ${branchNames.CCM} — ${levelTitle}</div>
+                <div class="card-sub">Nilai akhir langsung dari babak Cerdas Cermat</div>
+              </div>
+              <button class="btn btn-gold" onclick="downloadBranchPoster('CCM')">📸 Unduh Rekap CCM HD</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>NO</th>
+                    <th class="left">NAMA PANGKALAN</th>
+                    <th>NILAI CCM</th>
+                    <th>PERINGKAT</th>
+                  </tr>
+                </thead>
+                <tbody>${rowsHtml}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const bObj = lvlData[currentView];
+      const thHtml = bObj.rekapHeaders.map((h, i) => `<th class="${i === 1 ? "left" : ""}">${h.replace("_", " ")}</th>`).join("");
+      const tbHtml = bObj.rekapRows.map((r, idx) => {
+        const isAbsent = (appData.meta?.absentSchools || []).includes(`${currentLevel}_${idx}`);
+        const cells = r.map((val, cIdx) => {
+          if (cIdx === 1) return `<td class="left" style="font-weight:700;">${val}</td>`;
+          if (cIdx === r.length - 1) {
+            const rkClass = val === 1 ? "rank-1" : val === 2 ? "rank-2" : val === 3 ? "rank-3" : "";
+            return `<td>${val ? `<span class="rank-pill ${rkClass}">${val}</span>` : "-"}</td>`;
+          }
+          if (cIdx === r.length - 2) {
+            return `<td style="font-weight:800; color:var(--gold-bright);">${val !== "" ? val : "-"}</td>`;
+          }
+          return `<td>${val !== "" && val !== 0 ? val : "-"}</td>`;
+        }).join("");
+        return `<tr class="${isAbsent ? "absent-row" : ""}">${cells}</tr>`;
+      }).join("");
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📊 REKAPITULASI ${branchNames[currentView]} — ${levelTitle}</div>
+              <div class="card-sub">Rata-rata penilaian seluruh dewan juri dikurangi poin pelanggaran</div>
+            </div>
+            <button class="btn btn-gold" onclick="downloadBranchPoster('${currentView}')">📸 Unduh Rekap ${currentView} HD</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>${thHtml}</tr></thead>
+              <tbody>${tbHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRaporView(container, lvlData, levelTitle) {
+      const schools = lvlData.LKBB.rekapRows.map((r, idx) => ({ idx, no: r[0], nama: r[1] }));
+      const optionsHtml = schools.map(s =>
+        `<option value="${s.idx}" ${s.idx === selectedRaporIdx ? "selected" : ""}>${s.no} — ${s.nama}</option>`
+      ).join("");
+
+      const sIdx = selectedRaporIdx;
+      const schoolNo = schools[sIdx].no;
+      const schoolName = schools[sIdx].nama;
+      const juItem = lvlData.juaraUmum.find(x => x.noUrut === Number(schoolNo));
+
+      const lkbbCrit = currentLevel === "SD" ? CRITERIA_DEF.LKBB_SD : CRITERIA_DEF.LKBB_SMP;
+      const lkbbRows = lkbbCrit.map((cName, cIdx) => {
+        const j1 = getJudgeCritVal(lvlData.LKBB, 0, sIdx, cIdx);
+        const j2 = getJudgeCritVal(lvlData.LKBB, 1, sIdx, cIdx);
+        const j3 = getJudgeCritVal(lvlData.LKBB, 2, sIdx, cIdx);
+        return `<tr><td class="left">${cName}</td><td>${j1}</td><td>${j2}</td><td>${j3}</td></tr>`;
+      }).join("");
+
+      const buildSmallTable = (bObj, critList, nJ) => {
+        return critList.map((cName, cIdx) => {
+          const vals = Array.from({ length: nJ }, (_, j) => `<td>${bObj.judges[j].rows[sIdx][2 + cIdx] || "-"}</td>`).join("");
+          return `<tr><td class="left">${cName}</td>${vals}</tr>`;
+        }).join("");
+      };
+
+      const lkbbRekap = lvlData.LKBB.rekapRows[sIdx];
+      const pioRekap  = lvlData.PIONERING.rekapRows[sIdx];
+      const tariRekap = lvlData.TARI.rekapRows[sIdx];
+      const hkRekap   = lvlData.HASTA_KARYA.rekapRows[sIdx];
+      const ccmRow    = lvlData.CCM[sIdx];
+
+      container.innerHTML = `
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <div class="card-title">📄 RAPOR RINCIAN NILAI PANGKALAN — ${levelTitle}</div>
+              <div class="card-sub">Transparansi penuh nilai tiap aspek dari seluruh dewan juri</div>
+            </div>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <select style="min-width:240px;" onchange="selectedRaporIdx = Number(this.value); renderCurrentView();">
+                ${optionsHtml}
+              </select>
+              <button class="btn btn-gold" onclick="downloadRaporPoster(${sIdx})">📸 Unduh Rapor Pangkalan HD</button>
+            </div>
+          </div>
+
+          <div style="background:var(--bg-elevated); padding:14px; border-radius:12px; border:1px solid var(--border-gold); margin-bottom:16px; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;">
+            <div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">NO. URUT ${schoolNo}</div>
+              <div style="font-size:1.15rem; font-weight:900; color:var(--gold-primary);">${schoolName}</div>
+            </div>
+            <div style="display:flex; gap:16px; flex-wrap:wrap;">
+              <div><div style="font-size:0.72rem; color:var(--text-muted);">Peringkat Umum</div><div style="font-weight:900; font-size:1.05rem;">#${juItem?.peringkat || "-"}</div></div>
+              <div><div style="font-size:0.72rem; color:var(--text-muted);">Total Poin</div><div style="font-weight:900; font-size:1.05rem; color:var(--gold-bright);">${juItem?.totalPoin ?? 0} Poin</div></div>
+              <div><div style="font-size:0.72rem; color:var(--text-muted);">Akumulasi Nilai</div><div style="font-weight:900; font-size:1.05rem;">${(juItem?.tieBreaker || 0).toFixed(2)}</div></div>
+            </div>
+          </div>
+
+          <div class="rapor-grid">
+            <div class="rapor-box" style="grid-column: 1 / -1;">
+              <h4><span>🎖️ CABANG LKBB</span><span>Akhir: ${lkbbRekap[6] || "-"} (Rank #${lkbbRekap[7] || "-"})</span></h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th class="left">Aspek Penilaian LKBB</th><th>Juri 1</th><th>Juri 2</th><th>Juri 3</th></tr></thead>
+                  <tbody>
+                    ${lkbbRows}
+                    <tr style="background:#2f1b0d; font-weight:800;">
+                      <td class="left">Total Per Juri</td>
+                      <td>${lkbbRekap[2] || 0}</td><td>${lkbbRekap[3] || 0}</td><td>${lkbbRekap[4] || 0}</td>
+                    </tr>
+                    <tr>
+                      <td class="left" style="color:#fca5a5;">Pengurangan Pelanggaran</td>
+                      <td colspan="3" style="color:#fca5a5; font-weight:700;">-${lkbbRekap[5] || 0}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rapor-box">
+              <h4><span>⛺ PIONERING</span><span>Akhir: ${pioRekap[5] || "-"} (#${pioRekap[6] || "-"})</span></h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th class="left">Aspek</th><th>J1</th><th>J2</th></tr></thead>
+                  <tbody>
+                    ${buildSmallTable(lvlData.PIONERING, CRITERIA_DEF.PIONERING, 2)}
+                    <tr style="background:#2f1b0d; font-weight:800;"><td class="left">Total Juri</td><td>${pioRekap[2] || 0}</td><td>${pioRekap[3] || 0}</td></tr>
+                    <tr><td class="left" style="color:#fca5a5;">Pelanggaran</td><td colspan="2" style="color:#fca5a5;">-${pioRekap[4] || 0}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rapor-box">
+              <h4><span>💃 TARI KREASI</span><span>Akhir: ${tariRekap[5] || "-"} (#${tariRekap[6] || "-"})</span></h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th class="left">Aspek</th><th>J1</th><th>J2</th><th>J3</th></tr></thead>
+                  <tbody>
+                    ${buildSmallTable(lvlData.TARI, CRITERIA_DEF.TARI, 3)}
+                    <tr style="background:#2f1b0d; font-weight:800;"><td class="left">Total Juri</td><td>${tariRekap[2] || 0}</td><td>${tariRekap[3] || 0}</td><td>${tariRekap[4] || 0}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rapor-box">
+              <h4><span>🎨 HASTA KARYA</span><span>Akhir: ${hkRekap[4] || "-"} (#${hkRekap[5] || "-"})</span></h4>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th class="left">Aspek</th><th>J1</th><th>J2</th></tr></thead>
+                  <tbody>
+                    ${buildSmallTable(lvlData.HASTA_KARYA, CRITERIA_DEF.HASTA_KARYA, 2)}
+                    <tr style="background:#2f1b0d; font-weight:800;"><td class="left">Total Juri</td><td>${hkRekap[2] || 0}</td><td>${hkRekap[3] || 0}</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="rapor-box">
+              <h4><span>🧠 CERDAS CERMAT (CCM)</span><span>Rank #${ccmRow[3] || "-"}</span></h4>
+              <div style="padding:18px 8px; text-align:center;">
+                <div style="font-size:0.78rem; color:var(--text-muted);">Nilai Akhir CCM</div>
+                <div style="font-size:1.8rem; font-weight:900; color:var(--gold-primary); margin-top:4px;">${ccmRow[2] !== "" ? ccmRow[2] : "-"}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function getJudgeCritVal(lkbbObj, jIdx, sIdx, critIdx) {
+      const nAba = lkbbObj.nAba;
+      const row = lkbbObj.judges[jIdx].rows[sIdx];
+      let colOffset;
+      if (critIdx < nAba) colOffset = 2 + critIdx;
+      else if (critIdx < nAba + 3) colOffset = 2 + nAba + 1 + (critIdx - nAba);
+      else colOffset = 2 + nAba + 1 + 3 + 1 + (critIdx - nAba - 3);
+      const val = row[colOffset];
+      return val !== "" && val !== null && val !== undefined ? val : "-";
+    }
+
+    // =========================================================================
+    // OPERATOR LOGIN, INPUT NILAI, ABSENSI, KUNCI FINAL & RESET
+    // =========================================================================
+    function handleOperatorBtn() {
+      if (authToken) {
+        const p = document.getElementById("operatorPanel");
+        p.classList.toggle("open");
+      } else {
+        document.getElementById("loginModal").classList.add("open");
+        document.getElementById("loginUser").focus();
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    async function submitLogin() {
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const btn = document.getElementById("btnDoLogin");
+      btn.disabled = true;
+      btn.textContent = "Memeriksa...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "login", username, password })
+        });
+        const json = await res.json();
+        if (json.status === "ok") {
+          authToken = json.token;
+          sessionStorage.setItem("garda_token", authToken);
+          closeModal("loginModal");
+          updateStatusUI();
+          refreshOperatorSelectors();
+          showToast("✅ Login Operator Berhasil");
+        } else {
+          showToast("❌ " + (json.message || "Login gagal"));
+        }
+      } catch (e) {
+        showToast("⚠️ Gagal terhubung ke server");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Masuk";
+      }
+    }
+
+    function logoutOperator() {
+      authToken = "";
+      sessionStorage.removeItem("garda_token");
+      updateStatusUI();
+      showToast("Keluar dari mode operator");
+    }
+
+    function refreshOperatorSelectors() {
+      if (!appData) return;
+      onOpLevelChange();
+    }
+
+    function onOpLevelChange() {
+      const lvl = document.getElementById("opLevel").value;
+      const rows = appData?.[lvl]?.LKBB?.rekapRows || [];
+      const sel = document.getElementById("opSchool");
+      const prev = sel.value;
+      sel.innerHTML = rows.map((r, idx) => `<option value="${idx}">${r[0]} — ${r[1]}</option>`).join("");
+      if (prev && Number(prev) < rows.length) sel.value = prev;
+      onOpBranchChange();
+    }
+
+    function onOpBranchChange() {
+      const branch = document.getElementById("opBranch").value;
+      const judgeSel = document.getElementById("opJudge");
+      const wrap = document.getElementById("opJudgeWrap");
+
+      if (branch === "CCM") {
+        wrap.style.display = "none";
+      } else {
+        wrap.style.display = "block";
+        if (branch === "LKBB") {
+          judgeSel.innerHTML = `
+            <option value="1">Juri 1</option>
+            <option value="2">Juri 2</option>
+            <option value="3">Juri 3</option>
+            <option value="PENALTY">⚠️ Poin Pelanggaran LKBB</option>
+          `;
+        } else if (branch === "PIONERING") {
+          judgeSel.innerHTML = `
+            <option value="1">Juri 1</option>
+            <option value="2">Juri 2</option>
+            <option value="PENALTY">⚠️ Poin Pelanggaran Pionering</option>
+          `;
+        } else if (branch === "TARI") {
+          judgeSel.innerHTML = `
+            <option value="1">Juri 1</option>
+            <option value="2">Juri 2</option>
+            <option value="3">Juri 3</option>
+          `;
+        } else if (branch === "HASTA_KARYA") {
+          judgeSel.innerHTML = `
+            <option value="1">Juri 1</option>
+            <option value="2">Juri 2</option>
+          `;
+        }
+      }
+      renderOperatorInputs();
+    }
+
+    function renderOperatorInputs() {
+      if (!appData) return;
+      const lvl = document.getElementById("opLevel").value;
+      const sIdx = Number(document.getElementById("opSchool").value || 0);
+      const branch = document.getElementById("opBranch").value;
+      const judge = document.getElementById("opJudge").value;
+      const container = document.getElementById("opInputsContainer");
+
+      // Update label kehadiran
+      const isAbsent = (appData.meta?.absentSchools || []).includes(`${lvl}_${sIdx}`);
+      document.getElementById("absentStatusLabel").innerHTML = isAbsent
+        ? `Status Kehadiran: <span style="color:#fca5a5;">TIDAK HADIR</span>`
+        : `Status Kehadiran: <span style="color:#6ee7b7;">HADIR</span>`;
+      document.getElementById("btnToggleAbsent").textContent = isAbsent ? "Ubah Jadi HADIR" : "Tandai Tidak Hadir";
+
+      const lvlData = appData[lvl];
+
+      if (branch === "CCM") {
+        const curVal = lvlData.CCM[sIdx]?.[2] ?? "";
+        container.innerHTML = `
+          <div class="criteria-inputs">
+            <div class="crit-item">
+              <label>Nilai Akhir Cerdas Cermat (CCM)</label>
+              <input type="number" step="0.01" id="inp_crit_0" value="${curVal}" placeholder="0" />
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (judge === "PENALTY") {
+        const bObj = lvlData[branch];
+        const pelIdx = bObj.rekapHeaders.indexOf("PELANGGARAN");
+        const curPel = bObj.rekapRows[sIdx]?.[pelIdx] ?? "";
+        container.innerHTML = `
+          <div class="criteria-inputs">
+            <div class="crit-item">
+              <label>Total Pengurangan Poin Pelanggaran (${branch})</label>
+              <input type="number" step="0.01" id="inp_penalty" value="${curPel}" placeholder="0" />
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const jIdx = Number(judge) - 1;
+      let critList = [];
+      if (branch === "LKBB") critList = lvl === "SD" ? CRITERIA_DEF.LKBB_SD : CRITERIA_DEF.LKBB_SMP;
+      else critList = CRITERIA_DEF[branch];
+
+      const html = critList.map((cName, cIdx) => {
+        let curVal = "";
+        if (branch === "LKBB") {
+          const v = getJudgeCritVal(lvlData.LKBB, jIdx, sIdx, cIdx);
+          curVal = v === "-" ? "" : v;
+        } else {
+          const v = lvlData[branch].judges[jIdx].rows[sIdx][2 + cIdx];
+          curVal = v !== "" && v !== null ? v : "";
+        }
+        return `
+          <div class="crit-item">
+            <label>${cIdx + 1}. ${cName}</label>
+            <input type="number" step="0.01" id="inp_crit_${cIdx}" value="${curVal}" placeholder="0" />
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = `<div class="criteria-inputs">${html}</div>`;
+    }
+
+    async function saveOperatorScore() {
+      const level = document.getElementById("opLevel").value;
+      const sIdx = Number(document.getElementById("opSchool").value || 0);
+      const branch = document.getElementById("opBranch").value;
+      const judge = document.getElementById("opJudge").value;
+      const rowIndex = sIdx + 2; // Baris ke-2 dst di Google Sheets
+
+      const payload = {
+        action: "saveScore",
+        token: authToken,
+        level,
+        branch,
+        judge,
+        rowIndex
+      };
+
+      if (branch === "CCM") {
+        const v = document.getElementById("inp_crit_0").value;
+        payload.scores = [v === "" ? "" : Number(v)];
+      } else if (judge === "PENALTY") {
+        const p = document.getElementById("inp_penalty").value;
+        payload.penalty = p === "" ? "" : Number(p);
+      } else {
+        const inputs = document.querySelectorAll("[id^='inp_crit_']");
+        payload.scores = Array.from(inputs).map(el => el.value === "" ? "" : Number(el.value));
+      }
+
+      const btn = document.getElementById("btnSaveScore");
+      btn.disabled = true;
+      btn.textContent = "⏳ Menyimpan...";
+      try {
+        const res = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+        const json = await res.json();
+        if (json.status === "ok") {
+          showToast("✅ Nilai berhasil disimpan!");
+          await loadData(false);
+        } else {
+          showToast("❌ " + (json.message || "Gagal menyimpan"));
+        }
+      } catch (e) {
+        showToast("⚠️ Gagal terhubung ke server");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "💾 Simpan Nilai ke Server";
+      }
+    }
+
+    async function toggleSchoolAbsent() {
+      const lvl = document.getElementById("opLevel").value;
+      const sIdx = Number(document.getElementById("opSchool").value || 0);
+      const key = `${lvl}_${sIdx}`;
+      const list = [...(appData.meta?.absentSchools || [])];
+      const pos = list.indexOf(key);
+      if (pos >= 0) list.splice(pos, 1);
+      else list.push(key);
+
+      await sendMetaUpdate({ absentSchools: list });
+    }
+
+    async function toggleFinalLock() {
+      const cur = appData.meta?.finalLock || { SD: false, SMP: false };
+      const next = { ...cur, [currentLevel]: !cur[currentLevel] };
+      await sendMetaUpdate({ finalLock: next });
+    }
+
+    async function sendMetaUpdate(metaObj) {
+      setLoading(true);
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "updateMeta", token: authToken, ...metaObj })
+        });
+        const json = await res.json();
+        if (json.status === "ok") {
+          appData = json.data;
+          updateStatusUI();
+          renderCurrentView();
+          renderOperatorInputs();
+          showToast("✅ Pengaturan diperbarui");
+        }
+      } catch (e) {
+        showToast("⚠️ Gagal memperbarui pengaturan");
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    function openResetModal() {
+      document.getElementById("resetPassInput").value = "";
+      document.getElementById("resetModal").classList.add("open");
+    }
+
+    async function submitReset() {
+      const resetPassword = document.getElementById("resetPassInput").value;
+      const btn = document.getElementById("btnDoReset");
+      btn.disabled = true;
+      btn.textContent = "Mereset...";
+      try {
+        const res = await fetch(API_URL, {
+          method: "POST",
+          body: JSON.stringify({ action: "resetAllScores", token: authToken, resetPassword })
+        });
+        const json = await res.json();
+        if (json.status === "ok") {
+          appData = json.data;
+          closeModal("resetModal");
+          updateStatusUI();
+          renderCurrentView();
+          renderOperatorInputs();
+          showToast("✅ Semua nilai simulasi berhasil direset");
+        } else {
+          showToast("❌ " + (json.message || "Password reset salah"));
+        }
+      } catch (e) {
+        showToast("⚠️ Gagal menghubungi server");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Reset Sekarang";
+      }
+    }
+
+    // =========================================================================
+    // GENERATOR POSTER / GAMBAR HD PRESISI (CANVAS MURNI - ANTI MELOROT)
+    // =========================================================================
+    function drawPosterHeader(ctx, W, titleText, subText) {
+      // Background Gradient
+      const grad = ctx.createLinearGradient(0, 0, 0, 1500);
+      grad.addColorStop(0, "#2b1709");
+      grad.addColorStop(1, "#120903");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, W, 1500);
+
+      // Bingkai Emas
+      ctx.strokeStyle = "#fbbf24";
+      ctx.lineWidth = 4;
+      ctx.strokeRect(28, 28, W - 56, 1444);
+
+      // Logo Kiri & Kanan
+      if (logo2Img) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(105, 105, 44, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(logo2Img, 61, 61, 88, 88);
+        ctx.restore();
+        ctx.strokeStyle = "#fbbf24";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(105, 105, 45, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (logo1Img) {
+        ctx.drawImage(logo1Img, W - 155, 56, 96, 96);
+      }
+
+      // Judul Utama Center Presisi
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "900 32px 'Cinzel', Georgia, serif";
+      ctx.fillText("GARDA SCOUT COMPETITION 2026", W / 2, 82);
+
+      ctx.fillStyle = "#fef3c7";
+      ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(titleText, W / 2, 120);
+
+      ctx.fillStyle = "#d6c3a5";
+      ctx.font = "600 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(subText, W / 2, 150);
+
+      // Garis Pemisah
+      ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(60, 178);
+      ctx.lineTo(W - 60, 178);
+      ctx.stroke();
+    }
+
+    function drawPosterFooter(ctx, W, H) {
+      const isFinal = appData?.meta?.finalLock?.[currentLevel];
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = isFinal ? "#fde047" : "#6ee7b7";
+      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.fillText(
+        isFinal ? "STATUS: OFFICIAL FINAL RESULT • YPI EL-SYARIEF" : "STATUS: LIVE SCORE UPDATE • YPI EL-SYARIEF",
+        W / 2,
+        H - 56
+      );
+    }
+
+    function triggerCanvasDownload(canvas, filename) {
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+      showToast("📸 Gambar HD berhasil diunduh!");
+    }
+
+    function downloadKlasemenPoster() {
+      const lvlData = appData[currentLevel];
+      const list = lvlData.juaraUmum;
+      const W = 1080;
+      const rowH = 62;
+      const H = Math.max(820, 290 + (list.length * rowH) + 110);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      drawPosterHeader(
+        ctx,
+        W,
+        `KLASEMEN JUARA UMUM — TINGKAT ${currentLevel === "SD" ? "SD / MI" : "SMP / MTs"}`,
+        "YPI EL-Syarief • Sabtu, 12 Desember 2026"
+      );
+
+      // Header Tabel
+      const cols = [
+        { label: "POS", x: 95 },
+        { label: "NAMA PANGKALAN", x: 165, align: "left" },
+        { label: "LKBB", x: 560 },
+        { label: "PIO", x: 645 },
+        { label: "TARI", x: 730 },
+        { label: "HK", x: 815 },
+        { label: "CCM", x: 900 },
+        { label: "POIN", x: 985 }
+      ];
+
+      ctx.fillStyle = "#3b2210";
+      ctx.fillRect(55, 200, W - 110, 48);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.textBaseline = "middle";
+      cols.forEach(c => {
+        ctx.textAlign = c.align || "center";
+        ctx.fillText(c.label, c.x, 224);
+      });
+
+      // Baris Peserta
+      list.forEach((row, i) => {
+        const yTop = 248 + (i * rowH);
+        const yMid = yTop + (rowH / 2);
+
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(251,191,36,0.05)";
+        ctx.fillRect(55, yTop, W - 110, rowH);
+
+        // Badge POS Center Presisi
+        const rkBg = row.peringkat === 1 ? "#eab308" : row.peringkat === 2 ? "#94a3b8" : row.peringkat === 3 ? "#c2410c" : "rgba(255,255,255,0.12)";
+        ctx.fillStyle = rkBg;
+        ctx.beginPath();
+        ctx.arc(95, yMid, 18, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = (row.peringkat === 1 || row.peringkat === 2) ? "#140b05" : "#ffffff";
+        ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(String(row.peringkat), 95, yMid + 1);
+
+        // Nama Pangkalan
+        ctx.textAlign = "left";
+        ctx.fillStyle = row.absent ? "#9ca3af" : "#fef3c7";
+        ctx.font = "700 17px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(`${String(row.noUrut).padStart(3, "0")} • ${row.nama}`, 165, yMid);
+
+        // Pil Poin Cabang
+        const pts = [
+          { val: row.lkbb, x: 560 },
+          { val: row.pionering, x: 645 },
+          { val: row.tari, x: 730 },
+          { val: row.hastakarya, x: 815 },
+          { val: row.ccm, x: 900 }
+        ];
+        pts.forEach(p => {
+          if (p.val > 0) {
+            ctx.fillStyle = p.val === 6 ? "rgba(250,204,21,0.28)" : p.val === 3 ? "rgba(148,163,184,0.28)" : "rgba(251,146,60,0.28)";
+            ctx.beginPath();
+            ctx.roundRect(p.x - 20, yMid - 15, 40, 30, 8);
+            ctx.fill();
+            ctx.fillStyle = "#fde68a";
+          } else {
+            ctx.fillStyle = "#786855";
+          }
+          ctx.textAlign = "center";
+          ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(String(p.val), p.x, yMid + 1);
+        });
+
+        // Total Poin
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "900 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(String(row.totalPoin), 985, yMid + 1);
+      });
+
+      drawPosterFooter(ctx, W, H);
+      triggerCanvasDownload(canvas, `Klasemen_Juara_Umum_${currentLevel}_2026.png`);
+    }
+
+    function downloadBranchPoster(branchKey) {
+      const lvlData = appData[currentLevel];
+      const W = 1080;
+      const rows = branchKey === "CCM" ? lvlData.CCM : lvlData[branchKey].rekapRows;
+      const rowH = 58;
+      const H = Math.max(800, 290 + (rows.length * rowH) + 110);
+
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      drawPosterHeader(
+        ctx,
+        W,
+        `REKAPITULASI CABANG ${branchKey.replace("_", " ")} — TINGKAT ${currentLevel}`,
+        "YPI EL-Syarief • Sabtu, 12 Desember 2026"
+      );
+
+      ctx.fillStyle = "#3b2210";
+      ctx.fillRect(55, 200, W - 110, 48);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      ctx.fillText("NO", 95, 224);
+      ctx.textAlign = "left";
+      ctx.fillText("NAMA PANGKALAN", 155, 224);
+      ctx.textAlign = "center";
+      ctx.fillText("NILAI AKHIR", 830, 224);
+      ctx.fillText("PERINGKAT", 965, 224);
+
+      rows.forEach((r, i) => {
+        const yTop = 248 + (i * rowH);
+        const yMid = yTop + (rowH / 2);
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(251,191,36,0.05)";
+        ctx.fillRect(55, yTop, W - 110, rowH);
+
+        const na = branchKey === "CCM" ? r[2] : r[r.length - 2];
+        const rk = branchKey === "CCM" ? r[3] : r[r.length - 1];
+
+        ctx.fillStyle = "#d6c3a5";
+        ctx.textAlign = "center";
+        ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(String(r[0]), 95, yMid);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "700 17px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(String(r[1]), 155, yMid);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(na !== "" ? String(na) : "-", 830, yMid);
+
+        if (rk) {
+          ctx.fillStyle = rk === 1 ? "#eab308" : rk === 2 ? "#94a3b8" : rk === 3 ? "#c2410c" : "rgba(255,255,255,0.14)";
+          ctx.beginPath();
+          ctx.arc(965, yMid, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = (rk === 1 || rk === 2) ? "#140b05" : "#ffffff";
+          ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+          ctx.fillText(String(rk), 965, yMid + 1);
+        } else {
+          ctx.fillStyle = "#786855";
+          ctx.fillText("-", 965, yMid);
+        }
+      });
+
+      drawPosterFooter(ctx, W, H);
+      triggerCanvasDownload(canvas, `Rekap_${branchKey}_${currentLevel}_2026.png`);
+    }
+
+    function downloadRaporPoster(sIdx) {
+      const lvlData = appData[currentLevel];
+      const schoolNo = lvlData.LKBB.rekapRows[sIdx][0];
+      const schoolName = lvlData.LKBB.rekapRows[sIdx][1];
+      const juItem = lvlData.juaraUmum.find(x => x.noUrut === Number(schoolNo));
+
+      const W = 1080;
+      const H = 960;
+      const canvas = document.createElement("canvas");
+      canvas.width = W;
+      canvas.height = H;
+      const ctx = canvas.getContext("2d");
+
+      drawPosterHeader(
+        ctx,
+        W,
+        `RAPOR HASIL PENILAIAN — TINGKAT ${currentLevel}`,
+        `${schoolNo} • ${schoolName}`
+      );
+
+      const summaryCards = [
+        { label: "PERINGKAT UMUM", val: `#${juItem?.peringkat || "-"}` },
+        { label: "TOTAL POIN", val: `${juItem?.totalPoin ?? 0} POIN` },
+        { label: "AKUMULASI NILAI", val: (juItem?.tieBreaker || 0).toFixed(2) }
+      ];
+
+      summaryCards.forEach((sc, idx) => {
+        const bx = 65 + (idx * 325);
+        ctx.fillStyle = "#2b190c";
+        ctx.strokeStyle = "rgba(251,191,36,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, 205, 300, 95, 14);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillStyle = "#d6c3a5";
+        ctx.font = "700 14px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(sc.label, bx + 150, 233);
+
+        ctx.fillStyle = "#fbbf24";
+        ctx.font = "900 26px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(sc.val, bx + 150, 270);
+      });
+
+      const branches = [
+        {
+          name: "LKBB",
+          na: lvlData.LKBB.rekapRows[sIdx][6],
+          rk: lvlData.LKBB.rekapRows[sIdx][7],
+          pt: juItem?.lkbb ?? 0
+        },
+        {
+          name: "PIONERING",
+          na: lvlData.PIONERING.rekapRows[sIdx][5],
+          rk: lvlData.PIONERING.rekapRows[sIdx][6],
+          pt: juItem?.pionering ?? 0
+        },
+        {
+          name: "TARI KREASI",
+          na: lvlData.TARI.rekapRows[sIdx][5],
+          rk: lvlData.TARI.rekapRows[sIdx][6],
+          pt: juItem?.tari ?? 0
+        },
+        {
+          name: "HASTA KARYA",
+          na: lvlData.HASTA_KARYA.rekapRows[sIdx][4],
+          rk: lvlData.HASTA_KARYA.rekapRows[sIdx][5],
+          pt: juItem?.hastakarya ?? 0
+        },
+        {
+          name: "CERDAS CERMAT (CCM)",
+          na: lvlData.CCM[sIdx][2],
+          rk: lvlData.CCM[sIdx][3],
+          pt: juItem?.ccm ?? 0
+        }
+      ];
+
+      ctx.fillStyle = "#3b2210";
+      ctx.fillRect(65, 335, W - 130, 50);
+      ctx.fillStyle = "#fbbf24";
+      ctx.font = "800 16px 'Plus Jakarta Sans', sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.fillText("CABANG LOMBA", 95, 360);
+      ctx.textAlign = "center";
+      ctx.fillText("NILAI AKHIR", 560, 360);
+      ctx.fillText("PERINGKAT", 760, 360);
+      ctx.fillText("POIN JUARA", 930, 360);
+
+      branches.forEach((b, i) => {
+        const yTop = 385 + (i * 82);
+        const yMid = yTop + 41;
+        ctx.fillStyle = i % 2 === 0 ? "rgba(255,255,255,0.03)" : "rgba(251,191,36,0.05)";
+        ctx.fillRect(65, yTop, W - 130, 82);
+
+        ctx.textAlign = "left";
+        ctx.fillStyle = "#fef3c7";
+        ctx.font = "800 19px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(b.name, 95, yMid);
+
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#fde68a";
+        ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillText(b.na !== "" ? String(b.na) : "-", 560, yMid);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillText(b.rk ? `#${b.rk}` : "-", 760, yMid);
+
+        ctx.fillStyle = b.pt > 0 ? "#fbbf24" : "#786855";
+        ctx.fillText(`${b.pt} Poin`, 930, yMid);
+      });
+
+      drawPosterFooter(ctx, W, H);
+      triggerCanvasDownload(canvas, `Rapor_${schoolNo}_${schoolName.replace(/\s+/g, "_")}.png`);
+    }
+
+    // Inisialisasi awal & auto-refresh tiap 25 detik
+    loadData(false);
+    setInterval(() => loadData(false), 25000);
+  </script>
+</body>
+</html>
