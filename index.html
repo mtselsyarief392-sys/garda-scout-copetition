@@ -561,7 +561,6 @@
   let currentPosterFilename = "Rekap_Garda_Scout.png";
 
   window.addEventListener("DOMContentLoaded", () => {
-    // Pastikan sisa token lama dibersihkan agar tidak pernah auto-login operator
     try {
       localStorage.removeItem("garda_token");
       sessionStorage.removeItem("garda_token");
@@ -1584,8 +1583,13 @@
   }
 
   // =========================================================================
-  // 5. GENERATOR POSTER / FLAYER FOTO HD PRESISI (TEKS & ANGKA CENTER)
+  // 5. GENERATOR POSTER / FLAYER FOTO HD PRESISI (TEKS & PIL CENTER)
   // =========================================================================
+
+  // Helper Pil / Badge Tanpa inline-flex agar tidak pernah turun di html2canvas
+  function makePosterPill(text, bg, color, border = "none", size = 12, minW = 26) {
+    return `<span style="display:inline-block; min-width:${minW}px; padding:3px 9px 6px 9px; border-radius:999px; background:${bg}; color:${color}; border:${border}; font-weight:800; font-size:${size}px; line-height:1; text-align:center;">${text}</span>`;
+  }
 
   // A. POSTER KLASEMEN UTAMA
   async function generateKlasemenPoster() {
@@ -1603,23 +1607,23 @@
     const top3 = list[2] || { nama: "-", totalPoin: 0 };
 
     const ptPill = (val) => {
-      if (val === 6) return `<span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:999px; background:#FBBF24; color:#241409; font-weight:800; font-size:12px; line-height:1;">6</span>`;
-      if (val === 3) return `<span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:999px; background:#D1D5DB; color:#111827; font-weight:800; font-size:12px; line-height:1;">3</span>`;
-      if (val === 2) return `<span style="display:inline-flex; align-items:center; justify-content:center; width:26px; height:26px; border-radius:999px; background:#FDE68A; color:#78350F; font-weight:800; font-size:12px; line-height:1;">2</span>`;
-      return `<span style="display:inline-block; line-height:1.2; color:#9CA3AF; font-weight:700;">0</span>`;
+      if (val === 6) return makePosterPill("6", "#FBBF24", "#241409", "none", 12, 26);
+      if (val === 3) return makePosterPill("3", "#D1D5DB", "#111827", "none", 12, 26);
+      if (val === 2) return makePosterPill("2", "#FDE68A", "#78350F", "none", 12, 26);
+      return `<span style="display:inline-block; color:#9CA3AF; font-weight:700;">0</span>`;
     };
 
     const stage = document.getElementById("offscreenPosterStage");
     stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden; line-height:1.3;">
+      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
         <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:22px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
           <div style="display:flex; align-items:center; gap:16px;">
             <div style="width:62px; height:62px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
               <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
             </div>
             <div>
-              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px; line-height:1.2;">${titleStatus} — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px; line-height:1.2;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
+              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px;">${titleStatus} — GARDA SCOUT 2026</div>
+              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
             </div>
           </div>
           <div style="width:62px; height:62px; display:flex; align-items:center; justify-content:center;">
@@ -1630,24 +1634,24 @@
         <!-- PODIUM TOP 3 -->
         <div style="background:#FAF6F0; padding:18px 26px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1fr 1.15fr 1fr; gap:14px; align-items:end;">
           <div style="background:#F3F4F6; border:2px solid #D1D5DB; border-radius:14px; padding:12px; text-align:center;">
-            <div style="font-size:18px; line-height:1.1;">🥈</div>
-            <div style="font-size:11px; font-weight:800; color:#4B5563; margin-top:4px; line-height:1.2;">JUARA 2</div>
-            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px; line-height:1.25;">${top2.totalPoin > 0 ? top2.nama : "-"}</div>
-            <div style="display:inline-flex; align-items:center; justify-content:center; background:#374151; color:#FFFFFF; font-size:11px; font-weight:800; padding:4px 12px; border-radius:99px; margin-top:6px; line-height:1;">${top2.totalPoin} Poin</div>
+            <div style="font-size:18px;">🥈</div>
+            <div style="font-size:11px; font-weight:800; color:#4B5563; margin-top:4px;">JUARA 2</div>
+            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px;">${top2.totalPoin > 0 ? top2.nama : "-"}</div>
+            <div style="margin-top:6px;">${makePosterPill(`${top2.totalPoin} Poin`, "#374151", "#FFFFFF", "none", 11, 64)}</div>
           </div>
 
           <div style="background:linear-gradient(180deg, #241409 0%, #3D2314 100%); border:2.5px solid #FBBF24; border-radius:16px; padding:14px; text-align:center;">
-            <div style="font-size:22px; line-height:1.1;">🥇</div>
-            <div style="font-size:12px; font-weight:800; color:#FBBF24; margin-top:4px; line-height:1.2;">JUARA UMUM</div>
-            <div style="font-size:15px; font-weight:800; color:#FFFFFF; margin-top:4px; line-height:1.25;">${top1.totalPoin > 0 ? top1.nama : "-"}</div>
-            <div style="display:inline-flex; align-items:center; justify-content:center; background:#FBBF24; color:#241409; font-size:12px; font-weight:800; padding:5px 14px; border-radius:99px; margin-top:6px; line-height:1;">${top1.totalPoin} Poin</div>
+            <div style="font-size:22px;">🥇</div>
+            <div style="font-size:12px; font-weight:800; color:#FBBF24; margin-top:4px;">JUARA UMUM</div>
+            <div style="font-size:15px; font-weight:800; color:#FFFFFF; margin-top:4px;">${top1.totalPoin > 0 ? top1.nama : "-"}</div>
+            <div style="margin-top:6px;">${makePosterPill(`${top1.totalPoin} Poin`, "#FBBF24", "#241409", "none", 12, 72)}</div>
           </div>
 
           <div style="background:#FFFBEB; border:2px solid #FCD34D; border-radius:14px; padding:12px; text-align:center;">
-            <div style="font-size:18px; line-height:1.1;">🥉</div>
-            <div style="font-size:11px; font-weight:800; color:#92400E; margin-top:4px; line-height:1.2;">JUARA 3</div>
-            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px; line-height:1.25;">${top3.totalPoin > 0 ? top3.nama : "-"}</div>
-            <div style="display:inline-flex; align-items:center; justify-content:center; background:#92400E; color:#FFFFFF; font-size:11px; font-weight:800; padding:4px 12px; border-radius:99px; margin-top:6px; line-height:1;">${top3.totalPoin} Poin</div>
+            <div style="font-size:18px;">🥉</div>
+            <div style="font-size:11px; font-weight:800; color:#92400E; margin-top:4px;">JUARA 3</div>
+            <div style="font-size:13px; font-weight:800; color:#241409; margin-top:4px;">${top3.totalPoin > 0 ? top3.nama : "-"}</div>
+            <div style="margin-top:6px;">${makePosterPill(`${top3.totalPoin} Poin`, "#92400E", "#FFFFFF", "none", 11, 64)}</div>
           </div>
         </div>
 
@@ -1656,14 +1660,14 @@
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
             <thead>
               <tr style="background:#241409; color:#FBBF24; font-weight:800; text-transform:uppercase; font-size:11px;">
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:46px; border:1px solid #3D2314;">#</th>
-                <th style="padding:10px 10px; text-align:left; vertical-align:middle; border:1px solid #3D2314;">Nama Pangkalan</th>
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:58px; border:1px solid #3D2314;">LKBB</th>
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:58px; border:1px solid #3D2314;">PIO</th>
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:58px; border:1px solid #3D2314;">TARI</th>
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:58px; border:1px solid #3D2314;">HK</th>
-                <th style="padding:10px 6px; text-align:center; vertical-align:middle; width:58px; border:1px solid #3D2314;">CCM</th>
-                <th style="padding:10px 8px; text-align:center; vertical-align:middle; width:74px; border:1px solid #3D2314;">POIN</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:46px; border:1px solid #3D2314;">#</th>
+                <th style="padding:9px 10px 12px 10px; text-align:left; border:1px solid #3D2314;">Nama Pangkalan</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">LKBB</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">PIO</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">TARI</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">HK</th>
+                <th style="padding:9px 6px 12px 6px; text-align:center; width:58px; border:1px solid #3D2314;">CCM</th>
+                <th style="padding:9px 8px 12px 8px; text-align:center; width:74px; border:1px solid #3D2314;">POIN</th>
               </tr>
             </thead>
             <tbody>
@@ -1673,16 +1677,16 @@
                 const bg = idx % 2 === 0 ? '#FFFFFF' : '#FAF6F0';
                 return `
                   <tr style="background:${bg};">
-                    <td style="padding:9px 6px; text-align:center; vertical-align:middle; font-weight:800; border:1px solid #E7DEC8;">${row.peringkat}</td>
-                    <td style="padding:9px 10px; vertical-align:middle; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
-                      ${row.nama} ${absent ? '<span style="display:inline-block; font-size:10px; background:#E5E7EB; color:#4B5563; padding:2px 6px; border-radius:4px; margin-left:6px; line-height:1.1;">Tidak Hadir</span>' : ''}
+                    <td style="padding:8px 6px 11px 6px; text-align:center; font-weight:800; border:1px solid #E7DEC8;">${row.peringkat}</td>
+                    <td style="padding:8px 10px 11px 10px; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
+                      ${row.nama} ${absent ? makePosterPill("Tidak Hadir", "#E5E7EB", "#4B5563", "none", 10, 60) : ''}
                     </td>
-                    <td style="padding:8px 6px; text-align:center; vertical-align:middle; border:1px solid #E7DEC8;">${ptPill(row.lkbb)}</td>
-                    <td style="padding:8px 6px; text-align:center; vertical-align:middle; border:1px solid #E7DEC8;">${ptPill(row.pionering)}</td>
-                    <td style="padding:8px 6px; text-align:center; vertical-align:middle; border:1px solid #E7DEC8;">${ptPill(row.tari)}</td>
-                    <td style="padding:8px 6px; text-align:center; vertical-align:middle; border:1px solid #E7DEC8;">${ptPill(row.hastakarya)}</td>
-                    <td style="padding:8px 6px; text-align:center; vertical-align:middle; border:1px solid #E7DEC8;">${ptPill(row.ccm)}</td>
-                    <td style="padding:9px 8px; text-align:center; vertical-align:middle; font-weight:800; font-size:14px; color:#B45309; border:1px solid #E7DEC8;">${row.totalPoin}</td>
+                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.lkbb)}</td>
+                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.pionering)}</td>
+                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.tari)}</td>
+                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.hastakarya)}</td>
+                    <td style="padding:8px 6px 10px 6px; text-align:center; border:1px solid #E7DEC8;">${ptPill(row.ccm)}</td>
+                    <td style="padding:8px 8px 11px 8px; text-align:center; font-weight:800; font-size:14px; color:#B45309; border:1px solid #E7DEC8;">${row.totalPoin}</td>
                   </tr>
                 `;
               }).join('')}
@@ -1690,7 +1694,7 @@
           </table>
         </div>
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:12px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
+        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 26px 14px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
           <span>Keterangan Poin Cabang: Juara 1 = 6 pt • Juara 2 = 3 pt • Juara 3 = 2 pt</span>
           <span>Dicetak: 12 Desember 2026 • ${waktuCetak}</span>
         </div>
@@ -1713,22 +1717,19 @@
 
     const stage = document.getElementById("offscreenPosterStage");
     stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:linear-gradient(160deg, #160B05 0%, #2D180C 48%, #1C0F07 100%); font-family:'Plus Jakarta Sans', sans-serif; color:#FFFFFF; padding:26px; box-sizing:border-box; line-height:1.3;">
+      <div id="posterCaptureTarget" style="width:760px; background:linear-gradient(160deg, #160B05 0%, #2D180C 48%, #1C0F07 100%); font-family:'Plus Jakarta Sans', sans-serif; color:#FFFFFF; padding:26px; box-sizing:border-box;">
         <div style="border:3px solid #FBBF24; border-radius:26px; padding:34px 32px; position:relative; background:radial-gradient(circle at 50% 25%, rgba(251, 191, 36, 0.14) 0%, rgba(28, 15, 7, 0) 68%);">
           
-          <!-- HEADER DUA LOGO -->
           <div style="display:flex; align-items:center; justify-content:space-between;">
             <div style="width:82px; height:82px; border-radius:50%; background:#FFFFFF; padding:7px; border:3px solid #FBBF24; display:flex; align-items:center; justify-content:center; box-shadow:0 8px 24px rgba(0,0,0,0.4);">
               <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
             </div>
             <div style="text-align:center; flex:1; padding:0 16px;">
-              <div style="display:inline-flex; align-items:center; justify-content:center; background:rgba(251,191,36,0.18); border:1px solid #FBBF24; color:#FBBF24; font-size:12px; font-weight:800; letter-spacing:2px; padding:6px 16px; border-radius:99px; line-height:1;">
-                ★ PENGUMUMAN PEMENANG ★
-              </div>
+              <div>${makePosterPill("★ PENGUMUMAN PEMENANG ★", "rgba(251,191,36,0.18)", "#FBBF24", "1px solid #FBBF24", 12, 220)}</div>
               <div style="font-size:26px; font-weight:800; color:#FFFFFF; letter-spacing:0.6px; margin-top:10px; line-height:1.15;">
                 GARDA SCOUT COMPETITION
               </div>
-              <div style="font-size:15px; font-weight:700; color:#FDE68A; margin-top:6px; line-height:1.2;">
+              <div style="font-size:15px; font-weight:700; color:#FDE68A; margin-top:6px;">
                 ${lvlLabel} • 12 Desember 2026
               </div>
             </div>
@@ -1739,26 +1740,26 @@
 
           <div style="height:2px; background:linear-gradient(90deg, transparent, #FBBF24, transparent); margin:24px 0 20px 0;"></div>
 
-          <div style="text-align:center; font-size:14px; font-weight:700; color:#FEF3C7; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:22px; line-height:1.2;">
+          <div style="text-align:center; font-size:14px; font-weight:700; color:#FEF3C7; letter-spacing:1.2px; text-transform:uppercase; margin-bottom:22px;">
             Selamat & Sukses Kepada Para Juara
           </div>
 
           <!-- KOTAK UTAMA: JUARA UMUM -->
-          <div style="background:linear-gradient(135deg, #FBBF24 0%, #D97706 100%); border-radius:22px; padding:26px 24px; text-align:center; color:#241409; box-shadow:0 12px 32px rgba(245, 158, 11, 0.32); border:2px solid #FEF3C7; margin-bottom:20px;">
+          <div style="background:linear-gradient(135deg, #FBBF24 0%, #D97706 100%); border-radius:22px; padding:24px 24px 28px 24px; text-align:center; color:#241409; box-shadow:0 12px 32px rgba(245, 158, 11, 0.32); border:2px solid #FEF3C7; margin-bottom:20px;">
             <div style="font-size:38px; line-height:1;">🥇</div>
-            <div style="font-size:16px; font-weight:800; letter-spacing:2px; margin-top:8px; color:#241409; line-height:1.2;">
+            <div style="font-size:16px; font-weight:800; letter-spacing:2px; margin-top:8px; color:#241409;">
               JUARA UMUM
             </div>
-            <div style="font-size:28px; font-weight:800; color:#1C0F07; margin-top:8px; letter-spacing:0.4px; line-height:1.2;">
+            <div style="font-size:28px; font-weight:800; color:#1C0F07; margin-top:8px; letter-spacing:0.4px;">
               ${top1}
             </div>
           </div>
 
           <!-- DUA KOTAK SEJAJAR: JUARA 2 & JUARA 3 -->
           <div style="display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:26px;">
-            <div style="background:rgba(255,255,255,0.08); border:2px solid #D1D5DB; border-radius:20px; padding:22px 16px; text-align:center;">
+            <div style="background:rgba(255,255,255,0.08); border:2px solid #D1D5DB; border-radius:20px; padding:20px 16px 24px 16px; text-align:center;">
               <div style="font-size:32px; line-height:1;">🥈</div>
-              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#E5E7EB; margin-top:8px; line-height:1.2;">
+              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#E5E7EB; margin-top:8px;">
                 JUARA 2
               </div>
               <div style="font-size:19px; font-weight:800; color:#FFFFFF; margin-top:8px; line-height:1.25;">
@@ -1766,9 +1767,9 @@
               </div>
             </div>
 
-            <div style="background:rgba(255,255,255,0.08); border:2px solid #F59E0B; border-radius:20px; padding:22px 16px; text-align:center;">
+            <div style="background:rgba(255,255,255,0.08); border:2px solid #F59E0B; border-radius:20px; padding:20px 16px 24px 16px; text-align:center;">
               <div style="font-size:32px; line-height:1;">🥉</div>
-              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FCD34D; margin-top:8px; line-height:1.2;">
+              <div style="font-size:14px; font-weight:800; letter-spacing:1.5px; color:#FCD34D; margin-top:8px;">
                 JUARA 3
               </div>
               <div style="font-size:19px; font-weight:800; color:#FFFFFF; margin-top:8px; line-height:1.25;">
@@ -1779,10 +1780,10 @@
 
           <!-- FOOTER PENGESAHAN -->
           <div style="border-top:1px solid rgba(251,191,36,0.35); padding-top:16px; text-align:center;">
-            <div style="font-size:13px; font-weight:800; color:#FBBF24; line-height:1.2;">
+            <div style="font-size:13px; font-weight:800; color:#FBBF24;">
               YPI EL-SYARIEF • 12 DESEMBER 2026
             </div>
-            <div style="font-size:11px; font-weight:600; color:#FDE68A; opacity:0.85; margin-top:4px; line-height:1.2;">
+            <div style="font-size:11px; font-weight:600; color:#FDE68A; opacity:0.85; margin-top:4px;">
               Panitia Pelaksana Garda Scout Competition 2026
             </div>
           </div>
@@ -1807,15 +1808,15 @@
 
     const stage = document.getElementById("offscreenPosterStage");
     stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden; line-height:1.3;">
+      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
         <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:22px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
           <div style="display:flex; align-items:center; gap:16px;">
             <div style="width:62px; height:62px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
               <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
             </div>
             <div>
-              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px; line-height:1.2;">REKAPITULASI NILAI ${branchLabel} — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px; line-height:1.2;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
+              <div style="font-size:20px; font-weight:800; color:#FBBF24; letter-spacing:0.3px;">REKAPITULASI NILAI ${branchLabel} — GARDA SCOUT 2026</div>
+              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:4px;">${lvlLabel} • YPI EL-Syarief, 12 Desember 2026</div>
             </div>
           </div>
           <div style="width:62px; height:62px; display:flex; align-items:center; justify-content:center;">
@@ -1827,11 +1828,11 @@
           <table style="width:100%; border-collapse:collapse; font-size:13px;">
             <thead>
               <tr style="background:#241409; color:#FBBF24; font-weight:800; text-transform:uppercase; font-size:11px;">
-                <th style="padding:11px 8px; text-align:center; vertical-align:middle; width:56px; border:1px solid #3D2314;">Rank</th>
-                <th style="padding:11px 8px; text-align:center; vertical-align:middle; width:64px; border:1px solid #3D2314;">No</th>
-                <th style="padding:11px 12px; text-align:left; vertical-align:middle; border:1px solid #3D2314;">Nama Pangkalan</th>
-                ${currentBranch !== 'CCM' ? `<th style="padding:11px 10px; text-align:center; vertical-align:middle; border:1px solid #3D2314;">Rincian Juri</th>` : ''}
-                <th style="padding:11px 12px; text-align:center; vertical-align:middle; width:115px; border:1px solid #3D2314;">Nilai Akhir</th>
+                <th style="padding:10px 8px 13px 8px; text-align:center; width:56px; border:1px solid #3D2314;">Rank</th>
+                <th style="padding:10px 8px 13px 8px; text-align:center; width:64px; border:1px solid #3D2314;">No</th>
+                <th style="padding:10px 12px 13px 12px; text-align:left; border:1px solid #3D2314;">Nama Pangkalan</th>
+                ${currentBranch !== 'CCM' ? `<th style="padding:10px 10px 13px 10px; text-align:center; border:1px solid #3D2314;">Rincian Juri</th>` : ''}
+                <th style="padding:10px 12px 13px 12px; text-align:center; width:115px; border:1px solid #3D2314;">Nilai Akhir</th>
               </tr>
             </thead>
             <tbody>
@@ -1843,13 +1844,13 @@
                   : '-';
                 return `
                   <tr style="background:${bg};">
-                    <td style="padding:10px 8px; text-align:center; vertical-align:middle; font-weight:800; border:1px solid #E7DEC8;">${rankBadge}</td>
-                    <td style="padding:10px 8px; text-align:center; vertical-align:middle; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${item.noUrut}</td>
-                    <td style="padding:10px 12px; vertical-align:middle; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
-                      ${item.nama} ${item.absent ? '<span style="display:inline-block; font-size:10px; background:#E5E7EB; color:#4B5563; padding:2px 6px; border-radius:4px; margin-left:6px; line-height:1.1;">Tidak Hadir</span>' : ''}
+                    <td style="padding:9px 8px 12px 8px; text-align:center; font-weight:800; border:1px solid #E7DEC8;">${rankBadge}</td>
+                    <td style="padding:9px 8px 12px 8px; text-align:center; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${item.noUrut}</td>
+                    <td style="padding:9px 12px 12px 12px; font-weight:800; color:#241409; border:1px solid #E7DEC8;">
+                      ${item.nama} ${item.absent ? makePosterPill("Tidak Hadir", "#E5E7EB", "#4B5563", "none", 10, 60) : ''}
                     </td>
-                    ${currentBranch !== 'CCM' ? `<td style="padding:10px 10px; text-align:center; vertical-align:middle; font-size:12px; font-weight:600; color:#3D2314; border:1px solid #E7DEC8;">${juriText}</td>` : ''}
-                    <td style="padding:10px 12px; text-align:center; vertical-align:middle; font-weight:800; font-size:14px; color:${item.absent ? '#6B7280' : '#B45309'}; border:1px solid #E7DEC8;">
+                    ${currentBranch !== 'CCM' ? `<td style="padding:9px 10px 12px 10px; text-align:center; font-size:12px; font-weight:600; color:#3D2314; border:1px solid #E7DEC8;">${juriText}</td>` : ''}
+                    <td style="padding:9px 12px 12px 12px; text-align:center; font-weight:800; font-size:14px; color:${item.absent ? '#6B7280' : '#B45309'}; border:1px solid #E7DEC8;">
                       ${item.absent ? '0' : fmtNum(item.nilaiAkhir)}
                     </td>
                   </tr>
@@ -1859,7 +1860,7 @@
           </table>
         </div>
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:12px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
+        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 26px 14px 26px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
           <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
           <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
         </div>
@@ -1883,15 +1884,15 @@
 
     const stage = document.getElementById("offscreenPosterStage");
     stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden; line-height:1.3;">
+      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
         <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:20px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
           <div style="display:flex; align-items:center; gap:16px;">
             <div style="width:58px; height:58px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
               <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
             </div>
             <div>
-              <div style="font-size:19px; font-weight:800; color:#FBBF24; line-height:1.2;">RAPOR PENILAIAN JURI — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px; line-height:1.2;">Transparansi Hasil Penilaian • YPI EL-Syarief, 12 Desember 2026</div>
+              <div style="font-size:19px; font-weight:800; color:#FBBF24;">RAPOR PENILAIAN JURI — GARDA SCOUT 2026</div>
+              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px;">Transparansi Hasil Penilaian • YPI EL-Syarief, 12 Desember 2026</div>
             </div>
           </div>
           <div style="width:58px; height:58px; display:flex; align-items:center; justify-content:center;">
@@ -1902,26 +1903,26 @@
         <div style="background:#FAF6F0; padding:16px 28px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1fr 1fr; gap:16px; font-size:13px;">
           <table style="width:100%; border-collapse:collapse;">
             <tr>
-              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Pangkalan</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${rep.schoolName}</td>
+              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Pangkalan</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${rep.schoolName}</td>
             </tr>
             <tr>
-              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Nomor Urut</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${rep.noUrut}</td>
+              <td style="width:110px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Nomor Urut</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${rep.noUrut}</td>
             </tr>
           </table>
           <table style="width:100%; border-collapse:collapse;">
             <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Cabang Lomba</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#B45309; padding:3px 0; vertical-align:middle;">${branchLabel}</td>
+              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Cabang Lomba</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#B45309; padding:3px 0 6px 0;">${branchLabel}</td>
             </tr>
             <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Tingkat</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${lvlLabel}</td>
+              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Tingkat</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${lvlLabel}</td>
             </tr>
           </table>
         </div>
@@ -1930,25 +1931,25 @@
           <table style="width:100%; border-collapse:collapse; font-size:12.5px;">
             <thead>
               <tr style="background:#241409; color:#FBBF24; font-weight:800; font-size:11px; text-transform:uppercase;">
-                <th style="padding:10px 8px; text-align:center; vertical-align:middle; width:44px; border:1px solid #3D2314;">No</th>
-                <th style="padding:10px 12px; text-align:left; vertical-align:middle; border:1px solid #3D2314;">Aspek Penilaian</th>
-                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:10px 10px; text-align:center; vertical-align:middle; width:90px; border:1px solid #3D2314;">Juri ${i+1}</th>`).join('')}
+                <th style="padding:9px 8px 12px 8px; text-align:center; width:44px; border:1px solid #3D2314;">No</th>
+                <th style="padding:9px 12px 12px 12px; text-align:left; border:1px solid #3D2314;">Aspek Penilaian</th>
+                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:9px 10px 12px 10px; text-align:center; width:90px; border:1px solid #3D2314;">Juri ${i+1}</th>`).join('')}
               </tr>
             </thead>
             <tbody>
               ${rep.criteriaList.map((crit, idx) => `
                 <tr style="background:${idx % 2 === 0 ? '#FFFFFF' : '#FAF6F0'};">
-                  <td style="padding:8px; text-align:center; vertical-align:middle; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${idx + 1}</td>
-                  <td style="padding:8px 12px; vertical-align:middle; font-weight:700; color:#241409; border:1px solid #E7DEC8;">${crit.label}</td>
+                  <td style="padding:7px 8px 10px 8px; text-align:center; font-weight:700; color:#5C4636; border:1px solid #E7DEC8;">${idx + 1}</td>
+                  <td style="padding:7px 12px 10px 12px; font-weight:700; color:#241409; border:1px solid #E7DEC8;">${crit.label}</td>
                   ${rep.judges.map(j => {
                     const v = j.rows[schoolIdx][crit.col];
-                    return `<td style="padding:8px 10px; text-align:center; vertical-align:middle; font-weight:800; color:#3D2314; border:1px solid #E7DEC8;">${v === "" ? "-" : v}</td>`;
+                    return `<td style="padding:7px 10px 10px 10px; text-align:center; font-weight:800; color:#3D2314; border:1px solid #E7DEC8;">${v === "" ? "-" : v}</td>`;
                   }).join('')}
                 </tr>
               `).join('')}
               <tr style="background:#FEF3C7; font-weight:800; color:#241409; font-size:13px;">
-                <td colspan="2" style="padding:10px 12px; vertical-align:middle; border:1px solid #D97706;">TOTAL NILAI PER JURI</td>
-                ${rep.judgeTotals.map(tot => `<td style="padding:10px; text-align:center; vertical-align:middle; border:1px solid #D97706;">${tot}</td>`).join('')}
+                <td colspan="2" style="padding:9px 12px 12px 12px; border:1px solid #D97706;">TOTAL NILAI PER JURI</td>
+                ${rep.judgeTotals.map(tot => `<td style="padding:9px 10px 12px 10px; text-align:center; border:1px solid #D97706;">${tot}</td>`).join('')}
               </tr>
             </tbody>
           </table>
@@ -1958,27 +1959,27 @@
           <div style="background:#FAF6F0; border:2px solid #D97706; border-radius:14px; padding:14px 20px;">
             <table style="width:100%; border-collapse:collapse; font-size:13.5px;">
               <tr>
-                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0; vertical-align:middle;">Jumlah Nilai (${rep.nJudges} Juri)</td>
-                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0; vertical-align:middle;">:</td>
-                <td style="font-weight:800; color:#241409; padding:4px 0; vertical-align:middle;">${fmtNum(rep.sumAllJudges)}</td>
+                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0 7px 0;">Jumlah Nilai (${rep.nJudges} Juri)</td>
+                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
+                <td style="font-weight:800; color:#241409; padding:4px 0 7px 0;">${fmtNum(rep.sumAllJudges)}</td>
               </tr>
               <tr>
-                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0; vertical-align:middle;">Rata-Rata Nilai (÷ ${rep.nJudges} Juri)</td>
-                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0; vertical-align:middle;">:</td>
-                <td style="font-weight:800; color:#241409; padding:4px 0; vertical-align:middle;">${fmtNum(rep.avgScore)}</td>
+                <td style="width:230px; font-weight:700; color:#3D2314; padding:4px 0 7px 0;">Rata-Rata Nilai (÷ ${rep.nJudges} Juri)</td>
+                <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
+                <td style="font-weight:800; color:#241409; padding:4px 0 7px 0;">${fmtNum(rep.avgScore)}</td>
               </tr>
               ${rep.penalty > 0 ? `
                 <tr style="color:#DC2626;">
-                  <td style="width:230px; font-weight:800; padding:4px 0; vertical-align:middle;">Pengurangan Pelanggaran</td>
-                  <td style="width:18px; font-weight:800; text-align:center; padding:4px 0; vertical-align:middle;">:</td>
-                  <td style="font-weight:800; padding:4px 0; vertical-align:middle;">- ${fmtNum(rep.penalty)}</td>
+                  <td style="width:230px; font-weight:800; padding:4px 0 7px 0;">Pengurangan Pelanggaran</td>
+                  <td style="width:18px; font-weight:800; text-align:center; padding:4px 0 7px 0;">:</td>
+                  <td style="font-weight:800; padding:4px 0 7px 0;">- ${fmtNum(rep.penalty)}</td>
                 </tr>
               ` : ''}
               <tr>
                 <td colspan="3" style="padding-top:8px;">
-                  <div style="background:#241409; color:#FBBF24; border-radius:10px; padding:11px 16px; display:flex; align-items:center; justify-content:space-between;">
-                    <span style="font-size:14px; font-weight:800; letter-spacing:0.4px; line-height:1;">NILAI AKHIR RESMI</span>
-                    <span style="font-size:18px; font-weight:800; color:#FFFFFF; line-height:1;">${rep.absent ? '0 (Tidak Hadir)' : fmtNum(rep.finalScore)}</span>
+                  <div style="background:#241409; color:#FBBF24; border-radius:10px; padding:10px 16px 13px 16px; display:flex; align-items:center; justify-content:space-between;">
+                    <span style="font-size:14px; font-weight:800; letter-spacing:0.4px;">NILAI AKHIR RESMI</span>
+                    <span style="font-size:18px; font-weight:800; color:#FFFFFF;">${rep.absent ? '0 (Tidak Hadir)' : fmtNum(rep.finalScore)}</span>
                   </div>
                 </td>
               </tr>
@@ -1986,7 +1987,7 @@
           </div>
         </div>
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:12px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
+        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 28px 14px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
           <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
           <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
         </div>
@@ -2024,32 +2025,32 @@
 
       return `
         <div style="margin-top:16px; border:1.5px solid #D6CEC2; border-radius:14px; overflow:hidden;">
-          <div style="background:#241409; color:#FBBF24; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
-            <span style="font-size:13px; font-weight:800; line-height:1.1;">CABANG ${bTitle}</span>
-            <span style="font-size:12px; font-weight:800; color:#FFFFFF; line-height:1.1;">${rkTxt} • Nilai Akhir: ${rep.absent ? '0' : fmtNum(rep.finalScore)}</span>
+          <div style="background:#241409; color:#FBBF24; padding:9px 16px 12px 16px; display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:13px; font-weight:800;">CABANG ${bTitle}</span>
+            <span style="font-size:12px; font-weight:800; color:#FFFFFF;">${rkTxt} • Nilai Akhir: ${rep.absent ? '0' : fmtNum(rep.finalScore)}</span>
           </div>
           <table style="width:100%; border-collapse:collapse; font-size:11.5px;">
             <thead>
               <tr style="background:#FAF6F0; color:#3D2314; font-weight:800; border-bottom:1.5px solid #D6CEC2;">
-                <th style="padding:7px 8px; text-align:center; vertical-align:middle; width:38px;">No</th>
-                <th style="padding:7px 10px; text-align:left; vertical-align:middle;">Aspek Penilaian</th>
-                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:7px 8px; text-align:center; vertical-align:middle; width:76px;">Juri ${i+1}</th>`).join('')}
+                <th style="padding:7px 8px 10px 8px; text-align:center; width:38px;">No</th>
+                <th style="padding:7px 10px 10px 10px; text-align:left;">Aspek Penilaian</th>
+                ${Array.from({length: rep.nJudges}, (_, i) => `<th style="padding:7px 8px 10px 8px; text-align:center; width:76px;">Juri ${i+1}</th>`).join('')}
               </tr>
             </thead>
             <tbody>
               ${rep.criteriaList.map((crit, cIdx) => `
                 <tr style="background:${cIdx % 2 === 0 ? '#FFFFFF' : '#FAF6F0'}; border-bottom:1px solid #EFECE6;">
-                  <td style="padding:6px 8px; text-align:center; vertical-align:middle; color:#5C4636; font-weight:700;">${cIdx + 1}</td>
-                  <td style="padding:6px 10px; vertical-align:middle; color:#241409; font-weight:600;">${crit.label}</td>
+                  <td style="padding:6px 8px 9px 8px; text-align:center; color:#5C4636; font-weight:700;">${cIdx + 1}</td>
+                  <td style="padding:6px 10px 9px 10px; color:#241409; font-weight:600;">${crit.label}</td>
                   ${rep.judges.map(j => {
                     const v = j.rows[schoolIdx][crit.col];
-                    return `<td style="padding:6px 8px; text-align:center; vertical-align:middle; font-weight:800; color:#3D2314;">${v === "" ? "-" : v}</td>`;
+                    return `<td style="padding:6px 8px 9px 8px; text-align:center; font-weight:800; color:#3D2314;">${v === "" ? "-" : v}</td>`;
                   }).join('')}
                 </tr>
               `).join('')}
               <tr style="background:#FEF3C7; font-weight:800; color:#241409;">
-                <td colspan="2" style="padding:7px 10px; vertical-align:middle;">TOTAL NILAI PER JURI (Jumlah: ${fmtNum(rep.sumAllJudges)} • Rata-rata: ${fmtNum(rep.avgScore)}${rep.penalty > 0 ? ` • Min: -${fmtNum(rep.penalty)}` : ''})</td>
-                ${rep.judgeTotals.map(tot => `<td style="padding:7px 8px; text-align:center; vertical-align:middle;">${tot}</td>`).join('')}
+                <td colspan="2" style="padding:7px 10px 10px 10px;">TOTAL NILAI PER JURI (Jumlah: ${fmtNum(rep.sumAllJudges)} • Rata-rata: ${fmtNum(rep.avgScore)}${rep.penalty > 0 ? ` • Min: -${fmtNum(rep.penalty)}` : ''})</td>
+                ${rep.judgeTotals.map(tot => `<td style="padding:7px 8px 10px 8px; text-align:center;">${tot}</td>`).join('')}
               </tr>
             </tbody>
           </table>
@@ -2059,15 +2060,15 @@
 
     const stage = document.getElementById("offscreenPosterStage");
     stage.innerHTML = `
-      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden; line-height:1.3;">
+      <div id="posterCaptureTarget" style="width:760px; background:#FFFFFF; font-family:'Plus Jakarta Sans', sans-serif; color:#241409; border:3px solid #241409; overflow:hidden;">
         <div style="background:linear-gradient(135deg, #1C0F07 0%, #3D2314 100%); padding:20px 28px; display:flex; align-items:center; justify-content:space-between; border-bottom:4px solid #F59E0B;">
           <div style="display:flex; align-items:center; gap:16px;">
             <div style="width:58px; height:58px; border-radius:50%; background:#FFFFFF; padding:5px; border:2px solid #FBBF24; display:flex; align-items:center; justify-content:center;">
               <img src="logo2.png" style="width:100%; height:100%; object-fit:contain;" />
             </div>
             <div>
-              <div style="font-size:19px; font-weight:800; color:#FBBF24; line-height:1.2;">RAPOR LENGKAP PANGKALAN — GARDA SCOUT 2026</div>
-              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px; line-height:1.2;">Rekapitulasi Seluruh Cabang Lomba • YPI EL-Syarief, 12 Desember 2026</div>
+              <div style="font-size:19px; font-weight:800; color:#FBBF24;">RAPOR LENGKAP PANGKALAN — GARDA SCOUT 2026</div>
+              <div style="font-size:13px; font-weight:600; color:#FEF3C7; margin-top:3px;">Rekapitulasi Seluruh Cabang Lomba • YPI EL-Syarief, 12 Desember 2026</div>
             </div>
           </div>
           <div style="width:58px; height:58px; display:flex; align-items:center; justify-content:center;">
@@ -2078,26 +2079,26 @@
         <div style="background:#FAF6F0; padding:16px 28px; border-bottom:2px solid #E7DEC8; display:grid; grid-template-columns:1.2fr 1fr; gap:16px; font-size:13px;">
           <table style="width:100%; border-collapse:collapse;">
             <tr>
-              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Pangkalan</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${schoolName}</td>
+              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Pangkalan</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${schoolName}</td>
             </tr>
             <tr>
-              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Nomor Urut</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${noUrut}</td>
+              <td style="width:105px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Nomor Urut</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${noUrut}</td>
             </tr>
           </table>
           <table style="width:100%; border-collapse:collapse;">
             <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Tingkat</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#241409; padding:3px 0; vertical-align:middle;">${lvlLabel}</td>
+              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Tingkat</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#241409; padding:3px 0 6px 0;">${lvlLabel}</td>
             </tr>
             <tr>
-              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0; vertical-align:middle;">Klasemen Umum</td>
-              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0; vertical-align:middle;">:</td>
-              <td style="font-weight:800; color:#B45309; padding:3px 0; vertical-align:middle;">Peringkat #${juRow.peringkat} (${juRow.totalPoin} Poin)</td>
+              <td style="width:125px; font-weight:700; color:#5C4636; padding:3px 0 6px 0;">Klasemen Umum</td>
+              <td style="width:14px; font-weight:800; text-align:center; padding:3px 0 6px 0;">:</td>
+              <td style="font-weight:800; color:#B45309; padding:3px 0 6px 0;">Peringkat #${juRow.peringkat} (${juRow.totalPoin} Poin)</td>
             </tr>
           </table>
         </div>
@@ -2107,14 +2108,14 @@
 
           <!-- CABANG CCM -->
           <div style="margin-top:16px; border:1.5px solid #D6CEC2; border-radius:14px; overflow:hidden;">
-            <div style="background:#241409; color:#FBBF24; padding:10px 16px; display:flex; justify-content:space-between; align-items:center;">
-              <span style="font-size:13px; font-weight:800; line-height:1.1;">CABANG CERDAS CERMAT (CCM)</span>
-              <span style="font-size:12px; font-weight:800; color:#FFFFFF; line-height:1.1;">${ccmRank} • Nilai Akhir: ${ccmScore}</span>
+            <div style="background:#241409; color:#FBBF24; padding:9px 16px 12px 16px; display:flex; justify-content:space-between; align-items:center;">
+              <span style="font-size:13px; font-weight:800;">CABANG CERDAS CERMAT (CCM)</span>
+              <span style="font-size:12px; font-weight:800; color:#FFFFFF;">${ccmRank} • Nilai Akhir: ${ccmScore}</span>
             </div>
           </div>
         </div>
 
-        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:12px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
+        <div style="background:#FAF6F0; border-top:2px solid #E7DEC8; padding:11px 28px 14px 28px; display:flex; justify-content:space-between; align-items:center; font-size:11px; color:#5C4636; font-weight:700;">
           <span>Garda Scout Competition • Panitia Pelaksana YPI EL-Syarief</span>
           <span>Dicetak: 12 Desember 2026 • Pukul ${waktuCetak}</span>
         </div>
@@ -2143,7 +2144,7 @@
             el.style.fontFeatureSettings = '"liga" 0';
             clonedDoc.querySelectorAll("#posterCaptureTarget td, #posterCaptureTarget th").forEach(cell => {
               cell.style.verticalAlign = "middle";
-              cell.style.lineHeight = "1.25";
+              cell.style.lineHeight = "1.2";
             });
           }
         }
