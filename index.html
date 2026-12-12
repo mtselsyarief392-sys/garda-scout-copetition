@@ -1290,11 +1290,18 @@
       const h = jObj.headers;
       const nAba = b.nAba;
 
-      let items = [];
-      for (let c = 2; c < 2 + nAba; c++) items.push({ group: "ABA-ABA DI TEMPAT", label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
-      for (let c = 2 + nAba + 1; c < 2 + nAba + 4; c++) items.push({ group: "YEL-YEL", label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
-      for (let c = 2 + nAba + 5; c < 2 + nAba + 7; c++) items.push({ group: "DANTON", label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
-
+     let items = [];
+for (let c = 2; c < 2 + nAba; c++) {
+  let grp = "ABA-ABA DITEMPAT";
+  if (currentLevel === "SMP") {
+    if (c >= 16 && c <= 19) grp = "ABA-ABA BERPINDAH TEMPAT";
+    else if (c >= 20 && c <= 23) grp = "ABA-ABA LANGKAH HENTI";
+  }
+  items.push({ group: grp, label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
+}
+const varLabel = currentLevel === "SMP" ? "VARIASI" : "YEL-YEL";
+for (let c = 2 + nAba + 1; c < 2 + nAba + 4; c++) items.push({ group: varLabel, label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
+for (let c = 2 + nAba + 5; c < 2 + nAba + 7; c++) items.push({ group: "PENILAIAN DANTON", label: h[c], val: isCellFilled(rowVals[c]) ? rowVals[c] : "" });
       fieldsHtml = `<div class="space-y-2 max-h-[44vh] overflow-y-auto pr-1">`;
       items.forEach((it, idx) => {
         fieldsHtml += `
