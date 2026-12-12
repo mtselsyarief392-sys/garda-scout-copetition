@@ -945,56 +945,66 @@
   }
 
   function getBranchSortedData(level, branch) {
-    const lvlData = appData[level];
-    let rows = [];
+  const lvlData = appData[level];
+  let rows = [];
 
-    if (branch === "CCM") {
-      rows = lvlData.CCM.map((r, idx) => ({
-        idx,
-        noUrut: r[0],
-        nama: r[1],
-        absent: isSchoolAbsent(level, idx),
-        nilaiAkhir: !isCellFilled(r[2]) ? null : Number(r[2]),
-        ranking: r[3] === "" ? 999 : Number(r[3]),
-        juriTotals: [],
-        pelanggaran: 0
-      }));
-    } else if (branch === "LKBB") {
-      const b = lvlData.LKBB;
-      const pelCol = b.rekapHeaders.indexOf("PELANGGARAN");
-      const naCol = b.rekapHeaders.indexOf("NILAI_AKHIR");
-      const rkCol = b.rekapHeaders.indexOf("RANKING");
-      rows = b.rekapRows.map((r, idx) => ({
+  if (branch === "CCM") {
+    rows = lvlData.CCM.map((r, idx) => ({
+      idx,
+      noUrut: r[0],
+      nama: r[1],
+      absent: isSchoolAbsent(level, idx),
+      nilaiAkhir: !isCellFilled(r[2]) ? null : Number(r[2]),
+      ranking: r[3] === "" ? 999 : Number(r[3]),
+      juriTotals: [],
+      pelanggaran: 0
+    }));
+  } else if (branch === "LKBB") {
+    const b = lvlData.LKBB;
+    const pelCol = b.rekapHeaders.indexOf("PELANGGARAN");
+    const naCol = b.rekapHeaders.indexOf("NILAI_AKHIR");
+    const rkCol = b.rekapHeaders.indexOf("RANKING");
+    rows = b.rekapRows.map((r, idx) => {
+      const anyJudgeFilled = [1, 2, 3].some(j => isJudgeTabFilled(lvlData, "LKBB", j, idx));
+      const rawNa = r[naCol];
+      return {
         idx,
         noUrut: r[0],
         nama: r[1],
         absent: isSchoolAbsent(level, idx),
         juriTotals: b.judges.map(j => j.rows[idx][j.headers.length - 1]),
         pelanggaran: Number(r[pelCol] || 0),
-        nilaiAkhir: !isCellFilled(r[naCol]) ? null : Number(r[naCol]),
+        nilaiAkhir: isCellFilled(rawNa) ? Number(rawNa) : (anyJudgeFilled ? 0 : null),
         ranking: r[rkCol] === "" ? 999 : Number(r[rkCol])
-      }));
-    } else {
-      const b = lvlData[branch];
-      const hasPel = b.rekapHeaders.includes("PELANGGARAN");
-      const pelCol = b.rekapHeaders.indexOf("PELANGGARAN");
-      const naCol = b.rekapHeaders.indexOf("NILAI_AKHIR");
-      const rkCol = b.rekapHeaders.indexOf("RANKING");
-      rows = b.rekapRows.map((r, idx) => ({
+      };
+    });
+  } else {
+    const b = lvlData[branch];
+    const nJ = b.judges.length;
+    const hasPel = b.rekapHeaders.includes("PELANGGARAN");
+    const pelCol = b.rekapHeaders.indexOf("PELANGGARAN");
+    const naCol = b.rekapHeaders.indexOf("NILAI_AKHIR");
+    const rkCol = b.rekapHeaders.indexOf("RANKING");
+    rows = b.rekapRows.map((r, idx) => {
+      const anyJudgeFilled = Array.from({ length: nJ }, (_, ji) => ji + 1)
+        .some(j => isJudgeTabFilled(lvlData, branch, j, idx));
+      const rawNa = r[naCol];
+      return {
         idx,
         noUrut: r[0],
         nama: r[1],
         absent: isSchoolAbsent(level, idx),
         juriTotals: b.judges.map(j => j.rows[idx][5]),
         pelanggaran: hasPel ? Number(r[pelCol] || 0) : 0,
-        nilaiAkhir: !isCellFilled(r[naCol]) ? null : Number(r[naCol]),
+        nilaiAkhir: isCellFilled(rawNa) ? Number(rawNa) : (anyJudgeFilled ? 0 : null),
         ranking: r[rkCol] === "" ? 999 : Number(r[rkCol])
-      }));
-    }
-
-    return [...rows].sort((a, b) => a.ranking - b.ranking);
+      };
+    });
   }
 
+  return [...rows].sort((a, b) => a.ranking - b.ranking);
+}
+  
   function renderPublicBranchBoard(container) {
     const sorted = getBranchSortedData(currentLevel, currentBranch);
 
