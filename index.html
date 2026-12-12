@@ -631,7 +631,7 @@
     if (v === "" || v === null || v === undefined) return false;
     const str = String(v).trim();
     if (str === "" || str === "-") return false;
-    return Number(str) > 0;
+    return !isNaN(Number(str));
   }
 
   function setLevel(lvl) {
