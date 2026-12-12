@@ -1002,7 +1002,7 @@
     });
   }
 
-  return [...rows].sort((a, b) => a.ranking - b.ranking);
+  return [...rows].sort((a, b) => (a.ranking - b.ranking) || (Number(a.noUrut) - Number(b.noUrut)));
 }
   
   function renderPublicBranchBoard(container) {
@@ -1023,7 +1023,7 @@
             <div onclick="openJudgeDetailModal(${item.idx})" class="card-press p-3 rounded-2xl border ${item.absent ? 'bg-stone-100/80 border-stone-200 opacity-80' : (item.ranking <= 3 && item.nilaiAkhir !== null ? 'bg-amber-50/80 border-amber-300' : 'bg-[#FAF6F0] border-amber-200/50')} flex items-center justify-between cursor-pointer">
               <div class="flex items-center gap-3">
                 <div class="w-8 h-8 rounded-xl ${item.absent ? 'bg-stone-200 text-stone-500' : (item.ranking === 1 && item.nilaiAkhir !== null ? 'gold-gradient text-[#241409]' : item.ranking === 2 && item.nilaiAkhir !== null ? 'bg-stone-300 text-stone-900' : item.ranking === 3 && item.nilaiAkhir !== null ? 'bg-amber-200 text-amber-950' : 'bg-white text-[#3D2314]/60 border border-amber-200')} flex items-center justify-center text-xs font-extrabold shadow-xs shrink-0">
-                  ${item.absent ? '-' : (item.nilaiAkhir !== null ? item.ranking : '-')}
+                  ${item.absent ? '-' : (item.nilaiAkhir !== null && item.ranking < 999 ? item.ranking : '-')}
                 </div>
                 <div>
                   <div class="text-xs font-extrabold text-[#241409]">${item.nama}</div>
@@ -2143,7 +2143,7 @@
 
     sorted.forEach((item, idx) => {
       const rowBg = idx % 2 === 0 ? "#FFFFFF" : "#FAF6F0";
-      const rankTxt = item.absent ? "-" : (item.nilaiAkhir !== null ? item.ranking : "-");
+      const rankTxt = item.absent ? "-" : (item.nilaiAkhir !== null && item.ranking < 999 ? item.ranking : "-");
       const schoolLabel = item.absent ? `${item.nama} (Tidak Hadir)` : item.nama;
       const juriText = item.juriTotals.length
         ? item.juriTotals.map((v, ji) => `J${ji+1}: ${v || 0}`).join(' | ') + (item.pelanggaran > 0 ? ` (Min -${item.pelanggaran})` : '')
