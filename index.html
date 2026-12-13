@@ -2893,6 +2893,40 @@ for (let c = 2 + nAba + 5; c < 2 + nAba + 7; c++) items.push({ group: "PENILAIAN
       }
     }
   }
+  function closePosterModal() {
+    document.getElementById("posterPreviewModal").classList.add("hidden");
+  }
+
+  function downloadPosterImage() {
+    const imgSrc = currentPosterDataUrl || document.getElementById("posterPreviewImg").src;
+    if (!imgSrc) return;
+    const link = document.createElement("a");
+    link.href = imgSrc;
+    link.download = currentPosterFilename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  }
+
+  async function sharePosterToWA() {
+    if (!currentPosterBlob) {
+      downloadPosterImage();
+      return;
+    }
+    const file = new File([currentPosterBlob], currentPosterFilename, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: "Garda Scout Competition 2026",
+          text: "Hasil Resmi — Garda Scout Competition 2026 (YPI EL-Syarief)"
+        });
+      } catch (e) {}
+    } else {
+      downloadPosterImage();
+      alert("Gambar telah diunduh ke galeri HP. Silakan kirimkan langsung ke WhatsApp!");
+    }
+  }
   
   // =========================================================================
   // 6. AUTHENTICATION TERSEMBUNYI VIA LOGO1.PNG & RESET
